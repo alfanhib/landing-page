@@ -1,0 +1,28 @@
+---
+import PinnedSection from '@landing/template/components/PinnedSection.astro';
+import ProductCard from '@landing/template/components/ProductCard.astro';
+import { CARD_AT } from '../config';
+---
+
+<PinnedSection id="s4" height={160}>
+  <div class="step fade">03</div>
+  <ProductCard
+    id="card"
+    title="Cherry Float"
+    description="Dark cherry syrup, crisp soda, iced and topped with a blush cream float and cocoa dust."
+    tags={['Iced', 'Sparkling', 'Real cherry']}
+    price="$8"
+  />
+</PinnedSection>
+
+<script>
+  import { ScrollTrigger } from '@landing/template/scripts/smooth-scroll';
+  import { CARD_AT } from '../config';
+  const card = document.getElementById('card')!;
+  ScrollTrigger.create({
+    start: () => CARD_AT * innerHeight,
+    end: 'max',
+    invalidateOnRefresh: true,
+    onToggle: (self) => card.classList.toggle('show', self.isActive),
+  });
+</script>

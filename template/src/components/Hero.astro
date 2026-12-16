@@ -1,0 +1,21 @@
+---
+/** Hero sederhana (Tailwind): label kecil, judul besar, teks, tombol. Isi visual lewat slot "visual". */
+interface Props {
+  eyebrow?: string;
+  title: string;
+  text?: string;
+  cta?: { label: string; href: string };
+  class?: string;
+}
+const { eyebrow, title, text, cta, class: cls } = Astro.props;
+---
+
+<section class:list={['relative isolate flex min-h-screen items-center overflow-hidden px-6 md:px-16', cls]}>
+  <div class="relative z-10 max-w-xl">
+    {eyebrow && <p class="mb-4 text-sm tracking-[.3em] uppercase opacity-70">{eyebrow}</p>}
+    <h1 class="text-5xl leading-[.9] font-semibold tracking-tight md:text-8xl">{title}</h1>
+    {text && <p class="mt-6 text-lg opacity-80">{text}</p>}
+    {cta && <a href={cta.href} class="mt-8 inline-flex rounded-full bg-current/10 px-6 py-3 text-sm tracking-[.2em] uppercase">{cta.label}</a>}
+  </div>
+  <div class="pointer-events-none absolute inset-0"><slot name="visual" /></div>
+</section>

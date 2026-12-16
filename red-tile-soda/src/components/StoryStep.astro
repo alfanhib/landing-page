@@ -1,0 +1,22 @@
+---
+/** Satu langkah cerita: nomor kecil, teks, judul besar. Dipakai untuk s1 sampai s3. */
+import PinnedSection from '@landing/template/components/PinnedSection.astro';
+import RevealLine from '@landing/template/components/RevealLine.astro';
+
+interface Props {
+  id: string;
+  height: number;
+  step?: string;
+  copy: string[]; // satu item per baris
+  heading: string;
+  level?: 1 | 2;
+}
+const { id, height, step, copy, heading, level = 2 } = Astro.props;
+const H = level === 1 ? 'h1' : 'h2';
+---
+
+<PinnedSection id={id} height={height}>
+  {step && <div class="step fade">{step}</div>}
+  <p class="copy fade d1">{copy.map((line, i) => <>{i > 0 && <br />}{line}</>)}</p>
+  <H class="head"><RevealLine delay={2}>{heading}</RevealLine></H>
+</PinnedSection>

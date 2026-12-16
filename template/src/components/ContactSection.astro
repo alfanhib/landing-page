@@ -1,0 +1,25 @@
+---
+/** Bagian kontak / kunjungi: alamat, jam buka, link WhatsApp, peta opsional. */
+interface Props {
+  id?: string;
+  title?: string;
+  address?: string;
+  hours?: string[];
+  whatsapp?: string; // nomor dalam format internasional tanpa +, misalnya 60123456789
+  mapEmbedUrl?: string;
+}
+const { id = 'kontak', title = 'Kunjungi kami', address, hours = [], whatsapp, mapEmbedUrl } = Astro.props;
+---
+
+<section id={id} class="relative z-10 px-6 py-24 md:px-16">
+  <div class="mx-auto grid max-w-5xl gap-12 md:grid-cols-2">
+    <div>
+      <h2 class="text-4xl font-semibold tracking-tight md:text-6xl">{title}</h2>
+      {address && <p class="mt-6 text-lg opacity-80">{address}</p>}
+      {hours.length > 0 && <ul class="mt-4 space-y-1 opacity-80">{hours.map((h) => <li>{h}</li>)}</ul>}
+      {whatsapp && <a class="mt-8 inline-flex rounded-full bg-current/10 px-6 py-3 text-sm tracking-[.2em] uppercase" href={`https://wa.me/${whatsapp}`}>WhatsApp</a>}
+      <slot />
+    </div>
+    {mapEmbedUrl && <iframe class="h-80 w-full rounded-2xl border-0" src={mapEmbedUrl} loading="lazy" title="Peta lokasi" />}
+  </div>
+</section>

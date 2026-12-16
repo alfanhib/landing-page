@@ -1,0 +1,24 @@
+---
+import BaseLayout from '@landing/template/layouts/BaseLayout.astro';
+import ChromaScrubStage from '@landing/template/components/ChromaScrubStage.astro';
+import Nav from '../components/Nav.astro';
+import StoryStep from '../components/StoryStep.astro';
+import OrderSection from '../components/OrderSection.astro';
+import { glassConfig } from '../config';
+import '../styles/red-tile.css';
+---
+
+<BaseLayout
+  title="Red Tile Soda — Cherry Float"
+  description="A scroll story for a fictional soda bar: a Cherry Float is built step by step as you scroll."
+>
+  <link slot="head" rel="preload" href="/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin />
+  <ChromaScrubStage config={glassConfig} />
+  <Nav />
+  <main>
+    <StoryStep id="s1" height={100} level={1} copy={['Dark cherry, cold soda and', 'a blush cream float.']} heading="Cherry Float" />
+    <StoryStep id="s2" height={130} step="01" copy={['A rich, tart cherry syrup', 'sets the foundation.']} heading="Cherry first" />
+    <StoryStep id="s3" height={130} step="02" copy={['Crisp ice and sparkling soda', 'lift the flavours and add sparkle.']} heading="Fizz in the middle" />
+    <OrderSection />
+  </main>
+</BaseLayout>

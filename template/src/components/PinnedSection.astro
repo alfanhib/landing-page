@@ -1,0 +1,19 @@
+---
+/** Section tinggi dengan isi yang menempel (sticky) setinggi layar. */
+interface Props {
+  id: string;
+  /** tinggi section dalam vh, misalnya 130 */
+  height?: number;
+  class?: string;
+}
+const { id, height = 100, class: cls } = Astro.props;
+---
+
+<section id={id} class:list={['lp-section', cls]} style={`height:${height}vh`}>
+  <div class="pin"><slot /></div>
+</section>
+
+<style is:global>
+  .lp-section { position: relative; }
+  .pin { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+</style>

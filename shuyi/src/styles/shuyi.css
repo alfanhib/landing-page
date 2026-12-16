@@ -1,0 +1,13 @@
+@import "tailwindcss";
+@import "@landing/template/styles/reveal.css";
+@source "../../../template/src";
+
+/* Warna dari konsep (docs/konsep): latar grass jelly, susu teh, merah logo Shuyi */
+@theme {
+  --color-jelly: #15110c;
+  --color-milktea: #f1e9dc;
+  --color-shuyi-red: #c8102e;
+}
+
+:root { --u: min(calc(100vw / 1440), calc(100vh / 900)); --accent: var(--color-shuyi-red); --ink: var(--color-milktea); }
+html, body { background: var(--color-jelly); color: var(--color-milktea); overflow-x: hidden; }

@@ -1,0 +1,15 @@
+---
+/**
+ * KERANGKA. Section lapisan gelas (docs/konsep/03-section-lapisan.jpg):
+ * 5 potongan PNG merenggang saat scroll, latar berubah ke warna susu teh.
+ */
+import PinnedSection from '@landing/template/components/PinnedSection.astro';
+
+const layers = ['Grass jelly', 'Grapes', 'Coconut jelly', 'Red beans', 'Milk tea'];
+---
+
+<PinnedSection id="lapisan" height={200}>
+  <ol class="fade absolute left-[5vw] top-1/2 -translate-y-1/2 space-y-3 font-mono text-sm tracking-[.2em] uppercase">
+    {layers.map((l, i) => <li><span class="text-shuyi-red">{String(i + 1).padStart(2, '0')}</span> {l}</li>)}
+  </ol>
+</PinnedSection>

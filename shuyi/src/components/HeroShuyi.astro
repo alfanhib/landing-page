@@ -1,0 +1,18 @@
+---
+/**
+ * KERANGKA. Hero "SINCE 2007 / GRASS JELLY" sesuai docs/konsep/02-sesudah-hero.jpg.
+ * Belum ada: gelas asli (frame sequence dari video Dreamina no. 2), label HUD,
+ * daun cincau + tetesan (docs/konsep/05-hero-diam-tetesan.jpg).
+ */
+import PinnedSection from '@landing/template/components/PinnedSection.astro';
+import RevealLine from '@landing/template/components/RevealLine.astro';
+---
+
+<PinnedSection id="hero" height={100}>
+  <div class="absolute bottom-[12vh] left-[5vw] text-[13vw] leading-[.85] font-semibold tracking-tight uppercase md:text-[9vw]">
+    <RevealLine delay={1}>Since 2007</RevealLine>
+    <RevealLine delay={2}>Grass Jelly</RevealLine>
+  </div>
+  <p class="fade d3 absolute right-[4vw] top-1/2 -translate-y-1/2 text-2xl tracking-[.4em] [writing-mode:vertical-rl] opacity-60">书亦烧仙草</p>
+  <!-- TODO: <canvas> gelas berputar, label HUD per lapisan, badge Halal -->
+</PinnedSection>

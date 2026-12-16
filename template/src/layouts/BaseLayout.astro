@@ -1,0 +1,32 @@
+---
+/**
+ * Kerangka HTML dasar: meta, Lenis + GSAP (lewat initSmoothScroll) dan
+ * animasi muncul (.pin -> .in). Font dan CSS klien masuk lewat slot "head".
+ */
+interface Props {
+  title: string;
+  description?: string;
+  lang?: string;
+}
+const { title, description, lang = 'en' } = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    <slot name="head" />
+  </head>
+  <body>
+    <slot />
+    <script>
+      import { initSmoothScroll } from '../scripts/smooth-scroll';
+      import { initReveals } from '../scripts/reveal';
+      initSmoothScroll();
+      initReveals();
+    </script>
+  </body>
+</html>

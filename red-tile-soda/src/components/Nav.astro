@@ -1,0 +1,26 @@
+---
+const links = [
+  { href: '#s2', label: 'Menu' },
+  { href: '#s3', label: 'The build' },
+  { href: '#s4', label: 'Visit' },
+];
+---
+
+<nav class="rts-nav">
+  <a class="logo" href="#s1">Red Tile Soda</a>
+  <div class="links">{links.map((l) => <a href={l.href}>{l.label}</a>)}</div>
+  <a class="pill" href="#s4">ORDER 3</a>
+</nav>
+
+<style>
+  .rts-nav{position:fixed;top:0;left:0;right:0;z-index:5;height:calc(102 * var(--u));padding:0 calc(48 * var(--u));display:flex;align-items:center}
+  .logo{font-family:var(--serif);font-weight:520;font-variation-settings:"opsz" 48;font-size:max(17px,calc(30 * var(--u)));letter-spacing:-.02em;color:var(--ink)}
+  .links{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;gap:calc(64 * var(--u))}
+  .links a{font-weight:500;font-size:max(11px,calc(13 * var(--u)));letter-spacing:.24em;text-transform:uppercase;color:var(--ink)}
+  .pill{margin-left:auto;font-weight:600;font-size:max(11px,calc(13 * var(--u)));letter-spacing:.2em;color:#fff;background:var(--accent);border-radius:999px;padding:calc(11 * var(--u)) calc(24 * var(--u));min-height:28px;display:inline-flex;align-items:center;white-space:nowrap}
+  @media (max-width:820px),(orientation:portrait){
+    .rts-nav{height:64px;padding:0 18px}
+    .links{display:none}
+    .logo{font-size:20px}
+  }
+</style>

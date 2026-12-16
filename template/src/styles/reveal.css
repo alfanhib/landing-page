@@ -1,0 +1,13 @@
+/* Animasi muncul untuk .line (masker teks) dan .fade, dipicu class .in pada .pin */
+.line{display:block;overflow:hidden;padding:.22em 0 .14em;margin:-.22em 0 -.14em}
+.line>span{display:inline-block}
+.line>span,.fade{transition:transform 1s cubic-bezier(.2,.8,.2,1),opacity 1s ease-out}
+.pin:not(.in) .line>span{transform:translateY(105%);opacity:0}
+.pin:not(.in) .fade{transform:translateY(18px);opacity:0}
+.d1{transition-delay:.08s}.d2{transition-delay:.16s}.d3{transition-delay:.24s}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+@media (prefers-reduced-motion:reduce){
+  .line>span,.fade{transition:none!important}
+  .pin:not(.in) .line>span,.pin:not(.in) .fade{transform:none;opacity:1}
+}

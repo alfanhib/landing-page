@@ -1,0 +1,9 @@
+---
+/** Teks satu baris yang naik dari balik masker saat section-nya terlihat. */
+interface Props {
+  delay?: 1 | 2 | 3;
+}
+const { delay } = Astro.props;
+---
+
+<span class="line"><span class:list={[delay && `d${delay}`]}><slot /></span></span>

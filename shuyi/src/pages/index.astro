@@ -1,15 +1,48 @@
 ---
 import BaseLayout from '@landing/template/layouts/BaseLayout.astro';
-import ContactSection from '@landing/template/components/ContactSection.astro';
+import Nav from '../components/Nav.astro';
 import HeroShuyi from '../components/HeroShuyi.astro';
 import LayersSection from '../components/LayersSection.astro';
+import MenuSection from '../components/MenuSection.astro';
+import StorySection from '../components/StorySection.astro';
+import HalalFranchise from '../components/HalalFranchise.astro';
+import Footer from '../components/Footer.astro';
+import { assets } from '../config';
+import '@fontsource-variable/inter';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
 import '../styles/shuyi.css';
 ---
 
-<BaseLayout title="Shuyi Malaysia — Grass Jelly & Tea" description="Shuyi Grass Jelly & Tea Malaysia. Since 2007.">
+<BaseLayout
+  title="Shuyi Malaysia — Signature Grass Jelly & Tea since 2007"
+  description="Shuyi Grass Jelly & Tea Malaysia. Signature grass jelly milk tea, layered with red beans, peanuts, grapes, pearls and coconut jelly. Halal certified."
+>
+  <Fragment slot="head">
+    <link rel="preload" href={assets.cupStill} as="image" fetchpriority="high" />
+    <meta name="theme-color" content="#15110c" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </Fragment>
+  <Nav />
   <main>
     <HeroShuyi />
-    <LayersSection />
-    <ContactSection title="Find a Shuyi near you" />
+    <div data-theme="light">
+      <LayersSection />
+      <MenuSection />
+    </div>
+    <StorySection />
+    <HalalFranchise />
   </main>
+  <Footer />
 </BaseLayout>
+
+<script>
+  import { ScrollTrigger } from '@landing/template/scripts/smooth-scroll';
+  // nav berganti warna di section terang
+  const nav = document.querySelector('[data-nav-wrap]')!;
+  document.querySelectorAll('[data-theme="light"]').forEach((el) =>
+    ScrollTrigger.create({ trigger: el, start: 'top 40px', end: 'bottom 40px', toggleClass: { targets: nav, className: 'is-light' } }),
+  );
+  // urutan pin dari atas ke bawah, supaya jarak scroll dihitung benar
+  addEventListener('load', () => ScrollTrigger.refresh());
+</script>

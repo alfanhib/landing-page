@@ -1,15 +1,71 @@
 ---
 /**
- * KERANGKA. Section lapisan gelas (docs/konsep/03-section-lapisan.jpg):
- * 5 potongan PNG merenggang saat scroll, latar berubah ke warna susu teh.
+ * "What's inside" (docs/konsep/03-section-lapisan.jpg): gelas dipotong jadi 5 lapisan
+ * yang merenggang saat scroll, label 01-05 masuk satu per satu. Potongan dibuat dari
+ * foto gelas yang sama (CSS), jadi tidak perlu 5 file terpisah.
  */
-import PinnedSection from '@landing/template/components/PinnedSection.astro';
-
-const layers = ['Grass jelly', 'Grapes', 'Coconut jelly', 'Red beans', 'Milk tea'];
+import { assets, layers, site } from '../config';
+const H = 1001;
 ---
 
-<PinnedSection id="lapisan" height={200}>
-  <ol class="fade absolute left-[5vw] top-1/2 -translate-y-1/2 space-y-3 font-mono text-sm tracking-[.2em] uppercase">
-    {layers.map((l, i) => <li><span class="text-shuyi-red">{String(i + 1).padStart(2, '0')}</span> {l}</li>)}
-  </ol>
-</PinnedSection>
+<section id="inside" class="layers" aria-labelledby="inside-title">
+  <div class="layers-pin" data-layers>
+    <div class="ly-copy">
+      <p class="eyebrow"><span>02 — What's inside</span></p>
+      <h2 id="inside-title" class="ly-title">
+        <span class="ln"><span data-ly-rise>Rich</span></span>
+        <span class="ln"><span data-ly-rise>textures,</span></span>
+        <span class="ln"><span data-ly-rise>balanced</span></span>
+        <span class="ln"><span data-ly-rise>taste.</span></span>
+      </h2>
+      <p class="ly-desc" data-ly-fade>{site.signature}</p>
+      <p class="ly-hint" data-ly-fade>Keep scrolling ↓</p>
+    </div>
+
+    <div class="ly-stack" data-ly-stack style={`aspect-ratio:${assets.cupAspect}`}>
+      {layers.map((l, i) => (
+        <div class="ly-slice" data-slice={i} style={`top:${(l.from / H) * 100}%;height:${((l.to - l.from) / H) * 100}%`}>
+          <img src={assets.cupStill} alt="" aria-hidden="true" style={`top:${(-l.from / (l.to - l.from)) * 100}%;height:${(H / (l.to - l.from)) * 100}%`} />
+        </div>
+      ))}
+      {layers.map((l, i) => (
+        <div class="ly-label" data-ly-label={i} style={`top:${(((l.from + l.to) / 2) / H) * 100}%`}>
+          <span class="ly-dot"></span><span class="ly-rule"></span>
+          <span class="ly-text"><b>{l.n}</b><span>{l.name}{'zh' in l && <em>{l.zh}</em>}</span></span>
+        </div>
+      ))}
+    </div>
+
+    <div class="ly-progress" aria-hidden="true"><i data-ly-progress></i></div>
+  </div>
+</section>
+
+<script>
+  import { gsap, reducedMotion } from '@landing/template/scripts/smooth-scroll';
+  const root = document.querySelector<HTMLElement>('[data-layers]')!;
+  const slices = [...root.querySelectorAll<HTMLElement>('[data-slice]')];
+  const labels = [...root.querySelectorAll<HTMLElement>('[data-ly-label]')];
+  // jarak merenggang per lapisan (dalam % tinggi gelas): atas naik, bawah turun
+  const spread = [-15, -7.5, -1.5, 4.5, 12];
+  const stackEl = root.querySelector<HTMLElement>('[data-ly-stack]')!;
+  if (reducedMotion()) {
+    [...slices, ...labels].forEach((s) => gsap.set(s, { y: (spread[Number(s.dataset.slice ?? s.dataset.lyLabel)] / 100) * stackEl.offsetHeight }));
+  } else {
+    const tl = gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: { trigger: root, start: 'top top', end: '+=160%', pin: true, scrub: 1 },
+    });
+    const stackH = () => stackEl.offsetHeight;
+    tl.from(root.querySelectorAll('[data-ly-rise]'), { yPercent: 105, duration: 0.25, stagger: 0.04, ease: 'power3.out' }, 0)
+      .from(root.querySelectorAll('[data-ly-fade]'), { opacity: 0, y: 20, duration: 0.2, stagger: 0.05 }, 0.12);
+    slices.forEach((s, i) => {
+      tl.to(s, { y: () => (spread[i] / 100) * stackH(), x: (i % 2 ? -1 : 1) * 4, duration: 0.6, ease: 'power2.inOut' }, 0.12);
+    });
+    labels.forEach((l, i) => {
+      tl.to(l, { y: () => (spread[i] / 100) * stackH(), duration: 0.6, ease: 'power2.inOut' }, 0.12);
+      tl.fromTo(l, { opacity: 0, x: 30 }, { opacity: 1, x: 0, duration: 0.12, ease: 'power2.out' }, 0.3 + i * 0.09);
+      tl.fromTo(l.querySelector('.ly-rule'), { scaleX: 0 }, { scaleX: 1, duration: 0.12 }, 0.3 + i * 0.09);
+    });
+    tl.fromTo(root.querySelector('[data-ly-progress]'), { scaleY: 0 }, { scaleY: 1, duration: 1 }, 0);
+  }
+</script>

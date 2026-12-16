@@ -1,0 +1,19 @@
+---
+import { assets, site } from '../config';
+---
+
+<header class="nav" data-nav-wrap>
+  <nav data-nav aria-label="Main">
+    <a class="nav-logo" href="#hero" aria-label="Shuyi Grass Jelly & Tea, back to top">
+      <img class="logo-l" src={assets.logoLight} alt="Shuyi Grass Jelly & Tea" width="720" height="113" />
+      <img class="logo-d" src={assets.logoDark} alt="" aria-hidden="true" width="720" height="113" />
+    </a>
+    <ul class="nav-links">
+      <li><a href="#menu">Menu</a></li>
+      <li><a href="#halal">Halal</a></li>
+      <li><a href="#franchise">Franchise</a></li>
+      <li><a href="#lokasi">Location</a></li>
+    </ul>
+    <a class="nav-cta" href={site.locationHref} target="_blank" rel="noopener">Find a store</a>
+  </nav>
+</header>

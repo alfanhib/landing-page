@@ -1,0 +1,25 @@
+---
+import { assets, site } from '../config';
+---
+
+<footer id="lokasi" class="foot">
+  <div class="foot-cta">
+    <p class="eyebrow"><span>07 — Find us</span></p>
+    <a class="foot-big" href={site.locationHref} target="_blank" rel="noopener">Find a Shuyi near you <span aria-hidden="true">→</span></a>
+  </div>
+  <div class="foot-grid">
+    <img class="foot-logo" src={assets.logoLight} alt="Shuyi Grass Jelly & Tea" width="720" height="113" loading="lazy" />
+    <address>
+      <strong>{site.company}</strong>
+      {site.address.map((a) => <span>{a}</span>)}
+    </address>
+    <ul>
+      <li><a href="#menu">Menu</a></li>
+      <li><a href="#halal">Halal</a></li>
+      <li><a href="#franchise">Franchise</a></li>
+      <li><a href={site.url} target="_blank" rel="noopener">shuyimalaysia.com.my</a></li>
+    </ul>
+    <p class="foot-ig">Follow us on Instagram <span>{site.instagramTag}</span></p>
+  </div>
+  <p class="foot-zh" aria-hidden="true">书亦烧仙草</p>
+</footer>

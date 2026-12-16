@@ -1,6 +1,6 @@
-Aset Shuyi dari Dreamina (lihat docs/konsep/rencana-animasi-dan-prompt-dreamina.md):
+Aset Shuyi. Cara mengisi aset Dreamina ada di ../../README.md bagian "Aset Dreamina".
 
-- frames/001.webp ... : gelas berputar 360 (prompt no. 2, dipotong dengan ffmpeg)
-- cup.webp            : foto produk utama (prompt no. 1)
-- jelly-1.png ...     : potongan grass jelly untuk depan/belakang (prompt no. 3)
-- leaf-1.png ...      : daun cincau PNG transparan (prompt no. 4)
+- brand/   : foto gelas, mangkuk jelly, motif peony, logo (cadangan yang sekarang dipakai)
+- frames/  : 001.webp ... gelas berputar 360 (prompt no. 2), lalu isi spinFrames.count di src/config.ts
+- leaves/  : PNG/WebP daun cincau transparan (prompt no. 4), lalu isi leafImages di src/config.ts
+- video/   : opsional, loop tetesan (prompt no. 5)

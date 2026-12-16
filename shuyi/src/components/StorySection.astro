@@ -1,0 +1,43 @@
+---
+/** Brand story + angka dari situs Shuyi. Angka menghitung naik saat terlihat. */
+import { site } from '../config';
+const stats = [
+  { value: 2007, prefix: '', suffix: '', label: 'Founded on grass jelly' },
+  { value: 5000, prefix: '', suffix: '+', label: 'Global stores by 2026' },
+  { value: 80, prefix: '', suffix: '%+', label: 'Of stores in Southeast Asia, the core of its overseas expansion' },
+];
+---
+
+<section id="story" class="story" aria-labelledby="story-title">
+  <p class="eyebrow"><span>04 — Since 2007</span></p>
+  <h2 id="story-title" class="story-title" data-story-title>
+    19 years of <em>grass jelly</em>, one cup at a time.
+  </h2>
+  <p class="story-text" data-st-fade>{site.story}</p>
+  <ul class="stats">
+    {stats.map((s) => (
+      <li data-st-fade>
+        <span class="stat-v">{s.prefix}<span data-count={s.value}>{s.value}</span>{s.suffix}</span>
+        <span class="stat-l">{s.label}</span>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<script>
+  import { gsap, reducedMotion } from '@landing/template/scripts/smooth-scroll';
+  const root = document.querySelector<HTMLElement>('#story')!;
+  if (!reducedMotion()) {
+    const words = root.querySelector('[data-story-title]')!;
+    words.innerHTML = words.innerHTML.replace(/(<em>.*?<\/em>|[^\s<]+)/g, '<span class="w"><span>$1</span></span>');
+    gsap.from(root.querySelectorAll('.w > span'), { yPercent: 110, duration: 1, stagger: 0.04, ease: 'expo.out', scrollTrigger: { trigger: words, start: 'top 80%' } });
+    gsap.from(root.querySelectorAll('[data-st-fade]'), { y: 30, opacity: 0, duration: 0.9, stagger: 0.1, ease: 'power3.out', scrollTrigger: { trigger: root, start: 'top 55%' } });
+    root.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => {
+      const end = Number(el.dataset.count);
+      const from = end === 2007 ? 1990 : 0;
+      const o = { v: from };
+      gsap.to(o, { v: end, duration: 1.8, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 85%' }, onUpdate: () => { el.textContent = end >= 5000 ? Math.round(o.v).toLocaleString('en') : String(Math.round(o.v)); } });
+      el.textContent = String(from);
+    });
+  }
+</script>

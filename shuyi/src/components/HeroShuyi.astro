@@ -1,18 +1,108 @@
 ---
 /**
- * KERANGKA. Hero "SINCE 2007 / GRASS JELLY" sesuai docs/konsep/02-sesudah-hero.jpg.
- * Belum ada: gelas asli (frame sequence dari video Dreamina no. 2), label HUD,
- * daun cincau + tetesan (docs/konsep/05-hero-diam-tetesan.jpg).
+ * Hero Shuyi, sesuai docs/konsep/02-sesudah-hero.jpg dan 05-hero-diam-tetesan.jpg.
+ * Urutan lapisan (belakang ke depan): latar + motif peony, daun belakang (blur),
+ * SINCE / 2007, gelas, garis label, label HUD, GRASS JELLY, daun depan, jelly depan.
+ * Semua gerak ada di scripts/hero.ts.
  */
-import PinnedSection from '@landing/template/components/PinnedSection.astro';
-import RevealLine from '@landing/template/components/RevealLine.astro';
+import FrameSequence from '@landing/template/components/FrameSequence.astro';
+import Sprig from './Sprig.astro';
+import Hud from './Hud.astro';
+import { assets, layers } from '../config';
+
+const L = Object.fromEntries(layers.map((l) => [l.name, l]));
+const leaf = (i: number) => assets.leafImages[i] || undefined;
+const f = assets.spinFrames;
 ---
 
-<PinnedSection id="hero" height={100}>
-  <div class="absolute bottom-[12vh] left-[5vw] text-[13vw] leading-[.85] font-semibold tracking-tight uppercase md:text-[9vw]">
-    <RevealLine delay={1}>Since 2007</RevealLine>
-    <RevealLine delay={2}>Grass Jelly</RevealLine>
+<section id="hero" class="hero" aria-label="Shuyi Signature Grass Jelly Milk Tea">
+  <div class="hero-pin" data-hero>
+    <div class="h-bg" aria-hidden="true"></div>
+    <img class="h-peony" data-peony src={assets.peony} alt="" aria-hidden="true" />
+    <div class="h-grain" aria-hidden="true"></div>
+
+    <!-- daun belakang, blur -->
+    <div class="h-leaves h-leaves-back" aria-hidden="true">
+      <Sprig class="lf lf-back-l" length={520} pairs={3} leaf={210} bend={0.18} seed={11} image={leaf(4)} />
+      <Sprig class="lf lf-back-l2" length={380} pairs={2} leaf={170} bend={-0.1} seed={5} image={leaf(4)} />
+      <Sprig class="lf lf-back-r" length={420} pairs={3} leaf={160} bend={-0.15} seed={17} image={leaf(5)} />
+      <Sprig class="lf lf-back-c" length={300} pairs={2} leaf={140} bend={0.2} seed={23} image={leaf(5)} />
+    </div>
+
+    <h1 class="h-type h-type-top" aria-label="Since 2007, grass jelly">
+      <span class="ln ln-since"><span data-rise>Since</span></span>
+      <span class="ln ln-year"><span data-rise>2007</span></span>
+    </h1>
+
+    <!-- gelas: posisi > scroll > melayang > intro -->
+    <div class="cup-pos" data-cup-pos>
+      <div class="cup-scroll" data-cup-scroll>
+        <div class="cup-float" data-cup-float>
+          <div class="cup-intro" data-cup-intro>
+            <FrameSequence
+              class="cup"
+              still={assets.cupStill}
+              alt="Shuyi Signature Grass Jelly Milk Tea: grass jelly, grapes, coconut jelly, red beans and milk tea in a clear cup"
+              blend={f.blend}
+            />
+            {layers.map((l) => <i class="anchor" data-anchor={l.name} style={`left:${l.anchor[0] * 100}%;top:${l.anchor[1] * 100}%`} />)}
+            <i class="anchor" data-anchor="surface" style="left:56%;top:4.5%" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <svg class="h-lines" data-lines aria-hidden="true">
+      <g data-line-group></g>
+      <g data-drip-group></g>
+    </svg>
+
+    <div class="h-huds" aria-hidden="true">
+      <Hud id="Grass jelly" name="Grass jelly" zh="仙草" n={L['Grass jelly'].n} set="a" pos={[66, 24]} posM={[52, 23]} />
+      <Hud id="Grapes" name="Grapes" n={L['Grapes'].n} set="ab" pos={[13, 40]} posM={[5, 41]} />
+      <Hud id="Red beans" name="Red beans" n={L['Red beans'].n} set="a" pos={[68, 56]} posM={[56, 55]} />
+      <Hud id="Coconut jelly" name="Coconut jelly" n={L['Coconut jelly'].n} set="b" pos={[11, 56]} posM={[5, 55]} />
+      <Hud id="Fresh milk tea" name="Fresh milk tea" n={L['Fresh milk tea'].n} set="b" pos={[67, 69]} posM={[50, 69]} />
+    </div>
+
+    <p class="h-type h-type-bottom" aria-hidden="true">
+      <span class="ln"><span data-rise>Grass Jelly</span></span>
+    </p>
+
+    <!-- daun depan, tajam -->
+    <div class="h-leaves h-leaves-front" aria-hidden="true">
+      <Sprig class="lf lf-hang" length={150} pairs={1} leaf={70} bend={0.02} seed={2} drip image={leaf(0)} />
+      <Sprig class="lf lf-top-r" length={340} pairs={3} leaf={120} bend={0.14} seed={29} image={leaf(1)} />
+      <Sprig class="lf lf-bot-l" length={460} pairs={3} leaf={170} bend={-0.12} seed={41} image={leaf(2)} />
+      <Sprig class="lf lf-bot-r" length={720} pairs={5} leaf={150} bend={0.1} seed={37} image={leaf(3)} />
+    </div>
+
+    {assets.dripLoopVideo && (
+      <video class="h-drip-video" src={assets.dripLoopVideo} autoplay muted loop playsinline aria-hidden="true" />
+    )}
+
+    <img class="h-jelly" data-jelly src={assets.jellyFront} alt="" aria-hidden="true" />
+
+    <div class="h-meta">
+      <div class="h-halal fade-in">
+        <span class="badge">Halal</span><span class="rule"></span><span>Certified · MY</span>
+      </div>
+      <p class="h-desc fade-in">Signature grass jelly milk tea. Smooth, layered with red beans, peanuts, grapes, pearls and coconut jelly.</p>
+      <div class="h-scroll fade-in" aria-hidden="true">
+        <span>Scroll</span><span class="bar"><i data-scroll-bar></i></span><span data-scroll-count>01 / 05</span>
+      </div>
+    </div>
+
+    <div class="h-vert fade-in" aria-hidden="true">
+      <span class="zh">书亦烧仙草</span><span class="vline"></span><span class="est">Est. 2007</span>
+    </div>
+
+    <div class="h-wash" data-wash aria-hidden="true"></div>
   </div>
-  <p class="fade d3 absolute right-[4vw] top-1/2 -translate-y-1/2 text-2xl tracking-[.4em] [writing-mode:vertical-rl] opacity-60">书亦烧仙草</p>
-  <!-- TODO: <canvas> gelas berputar, label HUD per lapisan, badge Halal -->
-</PinnedSection>
+</section>
+
+<script>
+  import { initHero } from '../scripts/hero';
+  import { assets } from '../config';
+  initHero(assets.spinFrames);
+</script>

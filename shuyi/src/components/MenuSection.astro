@@ -1,0 +1,40 @@
+---
+/** Best sellers: nama minuman besar yang bergeser ke samping mengikuti scroll. */
+import { assets, site } from '../config';
+---
+
+<section id="menu" class="menu" aria-labelledby="menu-title">
+  <div class="menu-pin" data-menu>
+    <div class="menu-head">
+      <p class="eyebrow"><span>03 — Best sellers</span></p>
+      <h2 id="menu-title" class="menu-title">Five cups people come back for.</h2>
+      <ul class="menu-cats">{site.categories.map((c) => <li>{c}</li>)}</ul>
+    </div>
+    <ol class="menu-track" data-menu-track>
+      {site.bestSellers.map((b, i) => (
+        <li class:list={['menu-item', b.signature && 'is-sig']}>
+          <span class="mi-n">0{i + 1}</span>
+          <span class="mi-zh">{b.zh}</span>
+          <span class="mi-en">{b.en}</span>
+          {b.signature && <img class="mi-cup" src={assets.cupStill} alt="" aria-hidden="true" />}
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<script>
+  import { gsap, reducedMotion } from '@landing/template/scripts/smooth-scroll';
+  const root = document.querySelector<HTMLElement>('[data-menu]')!;
+  const track = root.querySelector<HTMLElement>('[data-menu-track]')!;
+  if (!reducedMotion()) {
+    const dist = () => Math.max(0, track.scrollWidth - innerWidth + innerWidth * 0.08);
+    gsap.timeline({
+      scrollTrigger: { trigger: root, start: 'top top', end: () => `+=${dist() + innerHeight * 0.4}`, pin: true, scrub: 1, invalidateOnRefresh: true },
+    })
+      .from(root.querySelectorAll('.menu-head > *'), { y: 30, opacity: 0, stagger: 0.05, duration: 0.15 }, 0)
+      .to(track, { x: () => -dist(), ease: 'none', duration: 1 }, 0.05)
+      .from(root.querySelectorAll('.menu-item'), { opacity: 0.15, stagger: 0.12, duration: 0.2 }, 0.05);
+    gsap.to(root.querySelector('.mi-cup'), { rotation: 8, y: -12, duration: 2.6, ease: 'sine.inOut', yoyo: true, repeat: -1, startAt: { rotation: -6 } });
+  }
+</script>

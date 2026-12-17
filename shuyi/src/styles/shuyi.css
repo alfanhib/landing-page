@@ -28,7 +28,7 @@
   --sage: #a9c99a;
   --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
   /* bercak kertas cat air dan butiran kertas, dipakai di semua section */
-  --wc-blot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='4' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .48 0 0 0 0 .38 0 0 0 -1.6 1.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3C/svg%3E");
+  --wc-blot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='1000' viewBox='0 0 1600 1000' preserveAspectRatio='none'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='4' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .48 0 0 0 0 .38 0 0 0 -1.6 1.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3C/svg%3E");
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   /* tepi kertas sobek untuk batas atas section */
   --torn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 40' preserveAspectRatio='none'%3E%3Cpath d='M0,40 L0,22 C40,18 70,26 110,20 C160,12 190,24 240,19 C300,13 330,25 390,18 C440,12 480,22 530,17 C590,11 620,24 680,19 C730,15 770,8 830,16 C880,22 920,12 980,17 C1030,21 1070,11 1120,18 C1150,22 1180,16 1200,18 L1200,40 Z'/%3E%3C/svg%3E");
@@ -45,7 +45,7 @@ html.lenis, html.lenis body { height: auto; }
 .eyebrow { font: 500 12px/1 var(--font-mono); letter-spacing: .28em; text-transform: uppercase; }
 .eyebrow span { display: inline-block; padding-bottom: 12px; border-bottom: 2px solid var(--red); }
 .ln { display: block; overflow: hidden; padding: .06em 0 .02em; margin: -.06em 0 -.02em; }
-.ln > span { display: inline-block; will-change: transform; }
+.ln > span { display: inline-block; text-shadow: 0 8px 10px rgba(80, 60, 30, .16); }
 
 /* ---------- nav ---------- */
 .nav { position: fixed; inset: 0 0 auto; z-index: 50; padding: 30px calc(var(--pad) + 14px); pointer-events: none; color: var(--ink); transition: padding .4s, background .4s, box-shadow .4s; }
@@ -62,7 +62,7 @@ html.lenis, html.lenis body { height: auto; }
 .nav-cta:hover { background: #b81d25; transform: translateY(-1px); }
 
 /* ---------- hero cat air ---------- */
-.hero { position: relative; height: 100vh; height: 100svh; }
+.hero { position: relative; }
 .hero-pin { position: relative; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate; }
 .hero-pin > * { position: absolute; }
 .h-bg { inset: 0; background: radial-gradient(120% 100% at 50% 50%, #e6ddcc 55%, #cfc4b0); }
@@ -71,7 +71,7 @@ html.lenis, html.lenis body { height: auto; }
   radial-gradient(40% 32% at 18% 30%, rgba(214, 196, 168, .35), transparent 70%),
   radial-gradient(36% 30% at 72% 18%, rgba(226, 214, 196, .4), transparent 70%),
   radial-gradient(50% 40% at 40% 86%, rgba(210, 200, 180, .3), transparent 70%),
-  var(--wc-blot); background-size: auto, auto, auto, 520px 520px; }
+  var(--wc-blot); background-size: auto, auto, auto, cover; background-repeat: no-repeat; }
 .h-hills { left: 0; right: 0; bottom: 0; width: 100%; height: 62vh; pointer-events: none; will-change: transform; }
 .h-grain { inset: -50%; opacity: .1; pointer-events: none; mix-blend-mode: multiply; background-image: var(--grain); }
 
@@ -100,12 +100,22 @@ html.lenis, html.lenis body { height: auto; }
 .h-vert .zh { writing-mode: vertical-rl; font: 400 clamp(16px, 1.4vw, 22px)/1 var(--zh); letter-spacing: .7em; color: var(--brown); }
 .h-vert i { display: block; width: 1.5px; height: 9vh; background: var(--brown); opacity: .7; }
 
-.cup-pos { left: 70%; top: 56%; height: 52vh; aspect-ratio: 423 / 1001; translate: -50% -50%; z-index: 4; perspective: 1600px; }
+.cup-pos { left: 70%; top: 56%; height: var(--cup-h, 52vh); aspect-ratio: var(--cup-aspect, 423 / 1001); translate: -50% -50%; z-index: 4; perspective: 1600px; }
 .cup-scroll, .cup-float, .cup-intro { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
 .cup { width: 100%; height: 100%; filter: drop-shadow(0 22px 22px rgba(80, 60, 30, .22)); }
 .cup-mouth { position: absolute; left: -3%; width: 106%; bottom: 95.5%; height: auto; overflow: visible; }
 .anchor { position: absolute; width: 2px; height: 2px; translate: -1px -1px; pointer-events: none; }
 .tray { position: absolute; left: -130%; width: 360%; top: 74%; height: auto; overflow: visible; pointer-events: none; }
+.impact-splash { position: absolute; width: 150%; height: auto; translate: -50% -88%; pointer-events: none; opacity: 0; }
+
+/* bahan melayang di tepi layar: --dx/--dy dipakai gerak gulir, transform dipakai gerak diam */
+.h-floaters { position: absolute; inset: 0; pointer-events: none; }
+.h-floaters-back { z-index: 3; }
+.h-floaters-front { z-index: 6; }
+/* mulai tersembunyi supaya tidak berkedip sebelum skrip hero memunculkannya */
+.h-floaters img { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .h-floaters img { opacity: 1; } }
+.h-floaters img { position: absolute; height: auto; translate: calc(-50% + var(--dx, 0px)) calc(-50% + var(--dy, 0px)); will-change: transform; }
 .tray-back { filter: drop-shadow(0 10px 14px rgba(90, 70, 40, .18)); }
 
 .h-lines { inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; overflow: visible; }
@@ -141,7 +151,15 @@ html.lenis, html.lenis body { height: auto; }
 .sprig-img-tip { position: absolute; left: 50%; bottom: 2%; width: 1px; height: 1px; }
 .lf-back-r { right: -6vw; top: 52vh; width: 20vw; rotate: 170deg; filter: blur(9px) saturate(.6); opacity: .28; }
 .lf-back-c { left: 36vw; bottom: -14vh; width: 16vw; rotate: 200deg; filter: blur(10px) saturate(.6); opacity: .25; }
-.lf-hang { left: calc(70% - 5vw); top: -4vh; width: 10vw; min-width: 90px; filter: saturate(.75) brightness(1.05); }
+.lf-hang { left: calc(70% - 5vw); top: -12vh; width: 10vw; min-width: 90px; filter: saturate(.75) brightness(1.05); }
+/* intro: tepi video memudar, bukan terpotong lurus. Video 16:9 di kotak 9:16 (object-fit contain)
+   mengisi tinggi 33.9%..66.1%, jadi pudar atas/bawah di batas itu */
+.cup-pos .fs-canvas:not(.fs-loop) {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14%, #000 86%, transparent 100%), linear-gradient(180deg, transparent 33.9%, #000 38%, #000 62%, transparent 66.1%);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent 0, #000 14%, #000 86%, transparent 100%), linear-gradient(180deg, transparent 33.9%, #000 38%, #000 62%, transparent 66.1%);
+  mask-composite: intersect;
+}
+.fs-loop { opacity: 0; visibility: hidden; } /* canvas loop tetes: tampil setelah intro selesai (hero.ts) */
 .h-drip-video { inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; mix-blend-mode: multiply; pointer-events: none; }
 
 .h-seal { right: calc(var(--pad) + 3vw); top: 45vh; z-index: 8; width: clamp(110px, 8.6vw, 170px); aspect-ratio: 1; display: grid; place-content: center; justify-items: center; color: #fff; filter: drop-shadow(0 8px 14px rgba(140, 30, 36, .25)); }
@@ -177,11 +195,15 @@ html.lenis, html.lenis body { height: auto; }
   .pill { padding: 13px 18px; font-size: 11px; }
   .h-vert { display: none; }
   .h-hills { height: 44vh; }
-  .cup-pos { left: 50%; top: 70%; height: 34vh; }
+  .cup-pos { left: 50%; top: 70%; height: var(--cup-h-m, 34vh); }
+  .h-floaters img { scale: .6; }
+  .h-floaters img:nth-child(n+3) { display: none; }
   .cl-1 { left: auto; right: 54vw; top: 52vh; }
   .cl-2 { left: auto; right: 6vw; top: 48vh; }
   .cl-3, .cl-4 { display: none; }
-  .lf-hang { left: calc(50% - 9vw); top: auto; bottom: 52vh; width: 18vw; }
+  .lf-hang { left: calc(50% - 9vw); top: auto; bottom: 48vh; width: 11vw; min-width: 0; }
+  /* cincau depan pindah ke kiri bawah supaya tidak menutup gelas yang di tengah */
+  .h-floaters-back img:first-child { left: 9% !important; top: 88% !important; }
   .h-seal { right: 5vw; top: 58vh; width: 78px; }
   .seal-n { font-size: 28px; }
   .seal-l { font-size: 8px; margin-top: 3px; }
@@ -329,7 +351,7 @@ html, body { background: var(--paper-hi); }
   content: ""; position: absolute; left: 0; right: 0; top: -19px; height: 20px; z-index: 3; pointer-events: none;
   background: var(--sec); -webkit-mask: var(--torn) center / 100% 100% no-repeat; mask: var(--torn) center / 100% 100% no-repeat; }
 /* bercak kertas di atas warna dasar section */
-.wc-blot { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: .35; background-image: var(--wc-blot); background-size: 520px 520px; }
+.wc-blot { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: .35; background-image: var(--wc-blot); background-size: cover; background-repeat: no-repeat; }
 
 .layers { --sec: #f4eee3; background: var(--sec); }
 .layers-pin { background:

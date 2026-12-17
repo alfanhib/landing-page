@@ -11,20 +11,39 @@ export const assets = {
   cupAspect: 423 / 1001,
 
   /**
-   * Gelas berputar 360 dari video Dreamina (prompt no. 2), dipotong jadi frame.
-   * count 0 = belum ada, hero memakai gerak cadangan (miring + putar 3D kecil).
+   * Gelas hero "segar": gelas miring melayang, 720x1256, isinya sekitar 71% tinggi frame,
+   * jadi kotaknya lebih besar dari foto lama. Foto diam = frame pertama loop tetes (pose sama).
+   */
+  heroCup: { still: '/assets/drip/001.webp', aspect: 720 / 1256, height: '74vh', heightMobile: '48vh' },
+
+  /**
+   * Video intro (Gemini, 10 detik, 240 frame transparan 1280x720): tetes jatuh ke gelas, cairan
+   * memercik, bahan beterbangan mengitari gelas lalu jatuh, gelas tenang lagi. Diputar SEKALI
+   * otomatis saat halaman dibuka, lalu crossfade ke loop tetes. count 0 = tanpa intro.
    */
   spinFrames: {
     pattern: '/assets/frames/{i}.webp',
-    count: 0,
+    count: 240,
     start: 1,
     pad: 3,
-    mobileStep: 2,
+    mobileStep: 1,
+    /** kecepatan putar intro, frame per detik */
+    introFps: 24,
     /** 'normal' kalau frame transparan, 'multiply' kalau frame berlatar putih/krem polos */
     blend: 'normal' as 'normal' | 'multiply' | 'lighten',
-    /** geser/perbesar canvas supaya gelas di frame pas dengan foto diam */
-    fit: { scale: 1, x: 0, y: 0 },
+    /**
+     * geser/perbesar canvas intro supaya gelas di frame terakhir pas di atas gelas loop tetes
+     * (video 16:9 di kotak 9:16: gelas Gemini x560-777 y178-583 -> gelas loop x140-613 y182-1074)
+     */
+    fit: { scale: 3.915, x: -6.42, y: -3.58 },
   },
+
+  /**
+   * Loop tetes Dreamina (4 detik, 98 frame transparan, bingkai sama dengan intro): satu tetes
+   * masuk dari tepi atas bingkai, jatuh ke jelly, riak kecil. Frame pertama = terakhir = frames/001.
+   * Diputar terus setelah intro selesai. count 0 = tanpa loop, tetes GSAP lama dipakai lagi.
+   */
+  loopFrames: { pattern: '/assets/drip/{i}.webp', count: 98, start: 1, pad: 3, mobileStep: 2, fps: 24 },
 
   /**
    * Tampah bambu berisi daun cincau di bawah gelas (prompt Dreamina no. 3), PNG/WebP
@@ -39,12 +58,58 @@ export const assets = {
 
   /**
    * PNG daun cincau dari Dreamina (prompt no. 5), latar transparan. Kosong = daun SVG.
-   * Hero cat air memakai urutan 0 (menggantung di atas gelas, tetes jatuh dari sini),
+   * Hero memakai urutan 0 (leaves/3, menggantung dari tepi atas di atas gelas, tetes jatuh dari sini),
    * 4 (belakang tengah, diblur) dan 5 (belakang kanan, diblur). Urutan 1 sampai 3 tidak dipakai.
    */
-  leafImages: [] as string[],
+  leafImages: ['/assets/leaves/3.webp', '', '', '', '/assets/leaves/1.webp', '/assets/leaves/2.webp'] as string[],
 
-  /** opsional: video loop daun + tetes (prompt no. 6). Kosong = tetes GSAP. */
+  /** true = tampil lagi: tampah bambu cat air, bukit di mulut gelas, panah "360° · gulir" */
+  showTray: false,
+  showMouth: false,
+  showOrbit: false,
+
+  /** titik label pada frame 001, pecahan kotak gelas (x lalu y). Hero memakai ini, bukan layers[].anchor */
+  heroAnchors: {
+    'Cincau': [0.58, 0.21],
+    'Anggur': [0.5, 0.36],
+    'Nata de coco': [0.6, 0.41],
+    'Kacang merah': [0.55, 0.46],
+    'Teh susu segar': [0.55, 0.65],
+    surface: [0.55, 0.17],
+    /** tempat tetes muncul di video loop (tepi atas bingkai); ujung daun gantung disejajarkan ke sini */
+    dripOrigin: [0.59, 0.0],
+  } as Record<string, [number, number]>,
+
+  /**
+   * Bahan melayang di tepi layar (jauh dari teks kiri dan gelas). x, y = posisi titik tengah,
+   * w = lebar, rot = derajat, depth 0..1 = kekuatan parallax/gulir, blur dalam px,
+   * front = true di atas gelas.
+   */
+  floaters: [
+    /* belakang (di bawah gelas). Dua isian pertama tiap lapisan juga tampil di HP. */
+    { src: '/assets/ingredients/jelly.webp', x: '42%', y: '84%', w: 'clamp(90px, 8.5vw, 150px)', rot: -12, depth: 0.8, blur: 0, front: false },
+    { src: '/assets/leaves/2.webp', x: '96%', y: '92%', w: 'clamp(150px, 17vw, 300px)', rot: 160, depth: 0.4, blur: 2, front: false },
+    { src: '/assets/ingredients/jelly.webp', x: '88%', y: '10%', w: 'clamp(70px, 6.5vw, 110px)', rot: 24, depth: 0.3, blur: 3, front: false },
+    { src: '/assets/ingredients/toppings.webp', x: '90%', y: '82%', w: 'clamp(90px, 8vw, 140px)', rot: -18, depth: 0.5, blur: 0, front: false },
+    /* daun gantung tipis di sepanjang tepi atas */
+    { src: '/assets/leaves/1.webp', x: '27%', y: '1%', w: 'clamp(60px, 5.5vw, 100px)', rot: 10, depth: 0.25, blur: 2.5, front: false },
+    { src: '/assets/leaves/2.webp', x: '41%', y: '3%', w: 'clamp(80px, 7vw, 130px)', rot: -8, depth: 0.3, blur: 1.5, front: false },
+    { src: '/assets/leaves/1.webp', x: '58%', y: '0%', w: 'clamp(55px, 4.5vw, 85px)', rot: 6, depth: 0.2, blur: 3, front: false },
+    /* rumpun sudut bawah, diputar supaya daun tumbuh ke atas */
+    { src: '/assets/leaves/3.webp', x: '13%', y: '107%', w: 'clamp(110px, 10vw, 190px)', rot: 196, depth: 0.5, blur: 3, front: false },
+    { src: '/assets/leaves/1.webp', x: '85%', y: '100%', w: 'clamp(120px, 11vw, 200px)', rot: 200, depth: 0.5, blur: 1, front: false },
+    { src: '/assets/leaves/3.webp', x: '102%', y: '58%', w: 'clamp(110px, 10vw, 180px)', rot: 235, depth: 0.4, blur: 2.5, front: false },
+    /* depan (di atas gelas) */
+    { src: '/assets/ingredients/toppings.webp', x: '94%', y: '30%', w: 'clamp(100px, 10.5vw, 180px)', rot: 14, depth: 0.7, blur: 0, front: true },
+    { src: '/assets/leaves/3.webp', x: '1%', y: '104%', w: 'clamp(120px, 12vw, 210px)', rot: 168, depth: 0.7, blur: 0, front: true },
+    { src: '/assets/leaves/2.webp', x: '99%', y: '98%', w: 'clamp(150px, 15vw, 270px)', rot: 192, depth: 0.8, blur: 0, front: true },
+    { src: '/assets/leaves/1.webp', x: '100%', y: '6%', w: 'clamp(90px, 9vw, 160px)', rot: -18, depth: 0.6, blur: 0, front: true },
+  ] as { src: string; x: string; y: string; w: string; rot: number; depth: number; blur: number; front: boolean }[],
+
+  /** percikan susu teh yang muncul saat tetes mengenai permukaan. Kosong = hanya riak SVG. */
+  impactSplash: '',
+
+  /** opsional, tidak dipakai lagi (diganti loopFrames). */
   dripLoopVideo: '',
   /** logo merah untuk latar krem (dibuat dari logo putih), logo putih untuk footer gelap */
   logoRed: '/assets/brand/logo-red.png',

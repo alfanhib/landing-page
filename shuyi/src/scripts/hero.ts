@@ -1,23 +1,34 @@
 /**
- * Semua gerak hero cat air Shuyi (docs/konsep/indonesia/06-hero-cat-air-2-ide-baru.jpg):
- * 1. intro saat halaman dibuka, 2. diam (gelas melayang di atas tampah, daun bergoyang,
- *    tetes air jatuh ke mulut gelas, awan bergeser, segel bergoyang),
- * 3. scroll: hero di-pin, teks kiri pergi, gelas pindah ke tengah dan berputar
- *    (frame Dreamina atau gerak cadangan), label muncul dan berganti, panah 360°,
- *    latar memudar ke warna susu teh.
+ * Semua gerak hero "segar" Shuyi:
+ * 1. intro saat halaman dibuka (gelas jatuh masuk, bahan melayang muncul),
+ * 2. efek air datang dari video Dreamina (frame WebP di canvas), bukan GSAP:
+ *    - intro: frame percikan (spinFrames) diputar SEKALI otomatis saat halaman dibuka,
+ *      label HUD belum tampil selama intro,
+ *    - loop: setelah intro, frame tetes (loopFrames) diputar terus; berhenti saat hero sudah
+ *      lewat atau tab tersembunyi. Ujung daun gantung disejajarkan dengan titik drip-origin.
+ *      Kalau loopFrames.count 0, tetes GSAP lama dipakai lagi,
+ * 3. diam: gelas melayang, daun bergoyang, bahan di tepi layar naik turun, awan, segel (GSAP kecil),
+ * 4. scroll: hero di-pin, teks kiri pergi, gelas pindah ke tengah (frame TIDAK ikut gulir),
+ *    bahan melayang bergeser keluar, label muncul dan berganti, latar memudar ke warna susu teh.
+ * Reduced motion: tanpa intro dan loop, hanya foto diam.
+ * Tampah, bukit di mulut gelas dan panah 360 bersifat opsional (flag show* di config.ts).
  */
 import { gsap, ScrollTrigger, initSmoothScroll, reducedMotion } from '@landing/template/scripts/smooth-scroll';
-import { createFrameSequence, type FrameSequenceOptions } from '@landing/template/scripts/frame-sequence';
+import type { FrameSequenceOptions } from '@landing/template/scripts/frame-sequence';
+import { createFramePlayer, type FramePlayer } from './frame-player';
 
 const SVGNS = 'http://www.w3.org/2000/svg';
 const q = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s)!;
+const qo = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s);
 const qa = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)];
 const center = (el: Element) => { const b = el.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; };
 
 type HudSet = 'none' | 'a' | 'b';
 interface SpinConfig extends FrameSequenceOptions { fit?: { scale: number; x: number; y: number } }
 
-export function initHero(spin: SpinConfig) {
+interface LoopConfig extends FrameSequenceOptions { fps?: number }
+
+export function initHero(spin: SpinConfig, extra: { loop?: LoopConfig } = {}) {
   initSmoothScroll();
   const root = q('[data-hero]');
   if (!root) return;
@@ -27,8 +38,80 @@ export function initHero(spin: SpinConfig) {
   /* ---------- frame sequence (Dreamina) ---------- */
   const canvas = q<HTMLCanvasElement>('[data-fs-canvas]', root);
   const still = q('[data-fs-still]', root);
-  const seq = createFrameSequence(canvas, spin, still);
-  if (seq && spin.fit) gsap.set(canvas, { scale: spin.fit.scale, xPercent: spin.fit.x, yPercent: spin.fit.y });
+  const loopCanvas = qo<HTMLCanvasElement>('[data-loop-canvas]', root);
+  const loopCfg = extra.loop;
+  const useLoop = !!loopCfg && loopCfg.count > 1 && !!loopCanvas;
+  const useIntro = spin.count > 1;
+  // dengan frame: tanpa 3D cadangan. Tanpa frame (count 0) putar 3D kecil saat gulir seperti dulu
+  const hasFrames = useIntro;
+  let introPlayer: FramePlayer | null = null;
+  let loopPlayer: FramePlayer | null = null;
+  let introDone = reduced || !useIntro; // selama false, label HUD ditahan
+  let introLoaded = false, introTlReached = false, introStarted = false;
+  let loopLoaded = false, loopOn = false, scrolledPast = false;
+  let introEnded = reduced || !useIntro, fadeDone = false;
+  const fitTo = (c: HTMLCanvasElement) => { if (spin.fit) gsap.set(c, { scale: spin.fit.scale, xPercent: spin.fit.x, yPercent: spin.fit.y }); };
+  const syncLoop = () => {
+    if (!loopOn || !loopPlayer) return;
+    if (scrolledPast || document.hidden) loopPlayer.pause(); else loopPlayer.resume();
+  };
+  const hideIntro = () => { canvas.style.visibility = 'hidden'; };
+
+  // loop masuk dengan crossfade (bukan potong keras): canvas loop dinaikkan dari 0 ke 1 di atas canvas intro
+  function startLoop() {
+    if (loopOn || !loopPlayer || !loopCanvas || !loopLoaded) return;
+    loopOn = true;
+    loopCanvas.style.transition = 'none'; // transisi CSS .fs-canvas bentrok dengan tween GSAP
+    loopCanvas.style.visibility = 'visible';
+    gsap.set(loopCanvas, { opacity: 0 });
+    loopPlayer.play();
+    gsap.to(loopCanvas, {
+      opacity: 1, duration: 0.6, ease: 'power1.inOut',
+      onComplete: () => { fadeDone = true; if (introEnded) hideIntro(); },
+    });
+    syncLoop();
+  }
+  function afterIntro() {
+    introDone = true;
+    introEnded = true;
+    applyHud();
+    if (fadeDone) hideIntro();
+    startLoop(); // kalau loop belum siap, frame terakhir intro tetap tampil dan startLoop dipanggil lagi saat siap
+  }
+  function tryIntro() {
+    if (reduced || introStarted || !introLoaded || !introTlReached || !introPlayer) return;
+    introStarted = true;
+    // 0.5 detik sebelum intro habis loop mulai masuk (crossfade); kalau belum siap, dilakukan saat intro selesai
+    introPlayer.play(afterIntro, { onNearEnd: 0.5, cb: startLoop });
+  }
+
+  if (!reduced) {
+    // unduh semua frame sebagai blob, decode hanya jendela kecil di depan playhead (lihat frame-player.ts)
+    if (useIntro) {
+      introPlayer = createFramePlayer(canvas, { ...spin, fps: (spin as { introFps?: number }).introFps ?? 24, loop: false }, still);
+      if (!introPlayer) { introLoaded = true; Promise.resolve().then(afterIntro); } // tunda: applyHud memakai variabel yang dideklarasi di bawah
+    }
+    const introReady = introPlayer ? introPlayer.load() : Promise.resolve();
+    if (introPlayer) {
+      introReady.then(() => {
+        fitTo(canvas);
+        introLoaded = true;
+        tryIntro();
+      });
+    }
+    if (useLoop) {
+      // loop dimuat di latar setelah blob intro selesai diunduh.
+      // Frame terakhir loop sama dengan pertama, jadi dibuang satu supaya tidak dobel
+      loopPlayer = createFramePlayer(loopCanvas!, { ...loopCfg!, count: loopCfg!.count - 1, fps: loopCfg!.fps ?? 24, loop: true, reveal: false }, null);
+      introReady.then(() => (loopPlayer ? loopPlayer.load() : undefined)).then(() => {
+        if (!loopPlayer) return;
+        // loop tetes memakai bingkai aslinya, tanpa fit intro
+        loopPlayer.drawFrame(0); // frame pertama sudah tergambar (canvas masih tak terlihat) sebelum crossfade
+        loopLoaded = true;
+        if (introEnded) startLoop();
+      });
+    }
+  }
 
   /* ---------- garis label ---------- */
   const svg = q<SVGSVGElement>('[data-lines]', root);
@@ -123,12 +206,20 @@ export function initHero(spin: SpinConfig) {
   const tip = root.querySelector('[data-drip-tip]');
   const surface = q('[data-anchor="surface"]', root);
   const hang = root.querySelector<HTMLElement>('.lf-hang');
+  const impact = qo<HTMLElement>('[data-impact-splash]', root);
+  const dripOrigin = qo('[data-anchor="drip-origin"]', root);
   function placeHang() {
-    // daun gantung ditaruh tepat di atas permukaan jelly
+    // ujung daun gantung disejajarkan dengan titik tetes di video loop (x dan y);
+    // tanpa loop, cukup di atas permukaan jelly (x saja)
     if (!hang || !tip) return;
-    gsap.set(hang, { x: 0 });
-    const t = center(tip), s = center(surface);
-    gsap.set(hang, { x: s.x - t.x });
+    gsap.set(hang, { x: 0, y: 0 });
+    const t = center(tip);
+    if (useLoop && dripOrigin) {
+      const d = center(dripOrigin);
+      gsap.set(hang, { x: d.x - t.x, y: d.y - t.y });
+    } else {
+      gsap.set(hang, { x: center(surface).x - t.x });
+    }
   }
   function mk<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number>) {
     const e = document.createElementNS(SVGNS, tag);
@@ -137,6 +228,16 @@ export function initHero(spin: SpinConfig) {
   }
   const DROP = 'M0,-11 C3.5,-5 6,-1.5 6,2.2 A6,6 0 1 1 -6,2.2 C-6,-1.5 -3.5,-5 0,-11Z';
   let dripTl: gsap.core.Timeline | null = null;
+  // percikan susu teh saat tetes kena: muncul, membesar, hilang (satu tween, yang lama dimatikan)
+  function splashImpact() {
+    if (!impact) return;
+    gsap.killTweensOf(impact);
+    gsap.set(impact, { opacity: 0, scale: 0.35, transformOrigin: '50% 100%' });
+    gsap.timeline()
+      .to(impact, { opacity: 1, duration: 0.18, ease: 'power2.out' }, 0)
+      .to(impact, { scale: 1.05, duration: 0.75, ease: 'power2.out' }, 0)
+      .to(impact, { opacity: 0, duration: 0.4, ease: 'power1.in' }, 0.35);
+  }
   function drip() {
     if (!tip) return;
     const t0 = center(tip);
@@ -158,6 +259,7 @@ export function initHero(spin: SpinConfig) {
     tl.add(() => {
       const c = center(surface);
       drop.style.opacity = '0';
+      splashImpact();
       for (let i = 0; i < 2; i++) {
         const e = mk('ellipse', { cx: c.x, cy: c.y, rx: 2, ry: 0.8, class: 'ripple' });
         dripG.append(e);
@@ -179,11 +281,17 @@ export function initHero(spin: SpinConfig) {
   const cupIntro = q('[data-cup-intro]', root);
   const fades = qa('.fade-in', root);
   const tray = qa('.tray', root);
+  const floaters = qa<HTMLElement>('[data-floater]', root);
+  const mouth = qo('[data-mouth]', root);
   const clouds = qa('[data-cloud]', root);
   const seal = q('[data-seal]', root);
   const navEls = qa('[data-nav] > *');
 
   const idle: gsap.core.Animation[] = [];
+  // bahan di tepi layar naik turun pelan, tiap satu beda fase (dipanggil setelah intro bahan itu selesai)
+  function floatIdle(el: HTMLElement) {
+    idle.push(gsap.to(el, { y: (Math.random() < 0.5 ? -1 : 1) * (8 + Math.random() * 8), rotation: `+=${(Math.random() < 0.5 ? -1 : 1) * (3 + Math.random() * 3)}`, duration: 3.5 + Math.random() * 2.5, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: Math.random() * 2 }));
+  }
   function startIdle() {
     if (reduced) return;
     // gelas melayang pelan di atas tampah
@@ -191,7 +299,7 @@ export function initHero(spin: SpinConfig) {
     clouds.forEach((c, i) => idle.push(gsap.to(c, { x: (i % 2 ? -1 : 1) * (18 + i * 6), duration: 9 + i * 2, ease: 'sine.inOut', yoyo: true, repeat: -1 })));
     idle.push(gsap.to(seal, { rotation: 6, y: -6, duration: 4.2, ease: 'sine.inOut', yoyo: true, repeat: -1, startAt: { rotation: -4, y: 0 } }));
     swayLeaves();
-    gsap.delayedCall(0.6, drip);
+    if (!useLoop) gsap.delayedCall(0.6, drip); // tetes GSAP hanya kalau tidak ada video loop
   }
 
   placeHang();
@@ -199,17 +307,20 @@ export function initHero(spin: SpinConfig) {
     showSet('none', true);
   } else {
     const tl = gsap.timeline({ defaults: { ease: 'expo.out' }, delay: 0.15 });
+    if (tray.length) tl.from(tray, { scale: 0.7, opacity: 0, duration: 1.2, transformOrigin: '50% 55%' }, 0.15);
+    if (mouth) tl.from(mouth, { scaleY: 0, transformOrigin: '50% 100%', duration: 1.1, ease: 'power3.out' }, 0.85);
+    // hanya transform dan opacity (murah); gerak diam tiap bahan baru mulai setelah intronya selesai supaya tidak bentrok di y
+    floaters.forEach((el, i) => tl.fromTo(el, { opacity: 0, y: 24, scale: 0.85 }, { opacity: 1, y: 0, scale: 1, duration: 1.2, ease: 'power3.out', force3D: true, onComplete: () => floatIdle(el) }, 0.5 + i * 0.1));
     tl.from(q('[data-hills]', root), { yPercent: 10, opacity: 0, duration: 1.8, ease: 'power3.out' }, 0)
       .from(clouds, { y: 30, opacity: 0, scale: 0.9, duration: 1.4, stagger: 0.1, ease: 'power3.out' }, 0.1)
       .from(rise, { yPercent: 105, duration: 1.2, stagger: 0.08 }, 0.05)
-      .from(tray, { scale: 0.7, opacity: 0, duration: 1.2, transformOrigin: '50% 55%' }, 0.15)
-      .from(cupIntro, { y: -160, filter: 'blur(6px)', opacity: 0, duration: 1.3 }, 0.25)
-      .from(q('[data-mouth]', root), { scaleY: 0, transformOrigin: '50% 100%', duration: 1.1, ease: 'power3.out' }, 0.85)
+      .from(cupIntro, { y: -160, opacity: 0, duration: 1.3, force3D: true }, 0.25)
       .from(qa('.lf', root), { opacity: 0, y: (i) => (i % 2 ? 40 : -40), duration: 1.4, stagger: 0.06 }, 0.3)
       .from(seal, { scale: 0, rotation: -40, duration: 1, ease: 'back.out(1.8)' }, 0.9)
       .from(fades, { y: 18, opacity: 0, duration: 0.9, stagger: 0.08 }, 0.7)
       .from(navEls, { y: -14, opacity: 0, duration: 0.8, stagger: 0.05 }, 0.9)
-      .add(startIdle, 1.1);
+      .add(startIdle, 1.1)
+      .add(() => { introTlReached = true; tryIntro(); }, 0.25);
   }
 
   /* ---------- parallax mouse untuk daun depan ---------- */
@@ -217,23 +328,35 @@ export function initHero(spin: SpinConfig) {
     const front = q('.h-leaves-front', root), back = q('.h-leaves-back', root);
     const fx = gsap.quickTo(front, 'x', { duration: 1.2, ease: 'power3' }), fy = gsap.quickTo(front, 'y', { duration: 1.2, ease: 'power3' });
     const bx = gsap.quickTo(back, 'x', { duration: 1.6, ease: 'power3' }), by = gsap.quickTo(back, 'y', { duration: 1.6, ease: 'power3' });
+    // bahan melayang ikut bergeser menurut depth (yang depan lebih jauh), lewat wadahnya
+    const layers = [qo('.h-floaters-back', root), qo('.h-floaters-front', root)];
+    const fl = layers.map((el, i) => el && ({
+      x: gsap.quickTo(el, 'x', { duration: 1.4, ease: 'power3' }), y: gsap.quickTo(el, 'y', { duration: 1.4, ease: 'power3' }), k: i ? 1 : 0.5,
+    }));
     addEventListener('pointermove', (e) => {
       const nx = e.clientX / innerWidth - 0.5, ny = e.clientY / innerHeight - 0.5;
       fx(nx * -20); fy(ny * -14); bx(nx * 8); by(ny * 6);
+      fl.forEach((f) => { if (f) { f.x(nx * -28 * f.k); f.y(ny * -20 * f.k); } });
     });
   }
 
-  /* ---------- scroll: pin + putar ---------- */
+  /* ---------- scroll: pin + pindah gelas ---------- */
   const cupScroll = q('[data-cup-scroll]', root);
   const hillsEl = q('[data-hills]', root);
   const cupPos = q('[data-cup-pos]', root);
-  const orbit = q<SVGPathElement>('.orbit-path', root);
-  const orbitLabel = q('[data-orbit-label]', root);
-  gsap.set(orbit, { strokeDasharray: 1, strokeDashoffset: 1 });
-  gsap.set([q('[data-orbit]', root), orbitLabel], { opacity: 0 });
+  const orbit = qo<SVGPathElement>('.orbit-path', root);
+  const orbitEls = [qo('[data-orbit]', root), qo('[data-orbit-label]', root)].filter((e): e is HTMLElement => !!e);
+  if (orbit) gsap.set(orbit, { strokeDasharray: 1, strokeDashoffset: 1 });
+  if (orbitEls.length) gsap.set(orbitEls, { opacity: 0 });
   const bar = q('[data-scroll-bar]', root);
   const count = q('[data-scroll-count]', root);
   let set: HudSet = 'none';
+  let lastP = 0;
+  function applyHud() {
+    // selama intro belum selesai label HUD tidak tampil
+    const want: HudSet = !introDone ? 'none' : lastP < 0.12 ? 'none' : lastP > 0.45 ? 'b' : 'a';
+    if (want !== set) { set = want; showSet(set); }
+  }
   const mm = gsap.matchMedia();
   mm.add({ reduce: '(prefers-reduced-motion: reduce)', ok: '(prefers-reduced-motion: no-preference)' }, (ctx) => {
     if (ctx.conditions!.reduce) return;
@@ -243,27 +366,36 @@ export function initHero(spin: SpinConfig) {
         trigger: root, start: 'top top', end: '+=220%', pin: true, scrub: 1, invalidateOnRefresh: true,
         onUpdate(self) {
           const p = self.progress;
-          seq?.set(gsap.utils.clamp(0, 1, (p - 0.05) / 0.7));
-          const want: HudSet = p < 0.12 ? 'none' : p > 0.45 ? 'b' : 'a';
+          lastP = p;
           placeHang();
-          if (want !== set) { set = want; showSet(set); }
+          applyHud();
           gsap.set(bar, { scaleX: Math.max(0.08, p) });
           count.textContent = `0${Math.min(5, 1 + Math.floor(p * 2.2))} / 05`;
           // jeda gerak diam saat hero sudah lewat
           const pause = p > 0.97;
           idle.forEach((a) => a.paused(pause));
+          scrolledPast = pause;
+          syncLoop();
         },
       },
     });
-    // teks kiri pergi, gelas pindah ke tengah lalu berputar.
+    // teks kiri pergi, gelas pindah ke tengah (frame video tidak ikut gulir).
     // Tanpa frame Dreamina: putar 3D kecil sebagai cadangan.
     st.to(qa('.h-copy, .h-vert', root), { y: -60, opacity: 0, duration: 0.18, ease: 'power2.in' }, 0)
       .to(seal, { x: 80, opacity: 0, duration: 0.18, ease: 'power2.in' }, 0)
       .to(cupPos, { left: '50%', top: '54%', duration: 0.22, ease: 'power2.inOut' }, 0)
       .to(cupScroll, { scale: 1.18, duration: 0.3, ease: 'power1.inOut' }, 0.05)
-      .to(tray, { opacity: 0, y: 40, duration: 0.18 }, 0.1)
       .to(clouds, { y: -80, opacity: 0.4, duration: 0.6, stagger: 0.02 }, 0);
-    if (!seq) {
+    if (tray.length) st.to(tray, { opacity: 0, y: 40, duration: 0.18 }, 0.1);
+    // bahan melayang bergeser keluar dari tengah layar dan naik, makin kuat menurut depth.
+    // Lewat variabel CSS --dx/--dy (properti translate) supaya tidak bentrok dengan gerak diam (transform)
+    floaters.forEach((el) => {
+      const d = Number(el.dataset.depth) || 0.5;
+      const r = el.getBoundingClientRect();
+      const away = r.left + r.width / 2 < innerWidth / 2 ? -1 : 1;
+      st.to(el, { '--dx': `${away * 80 * d}px`, '--dy': `${-140 * d}px`, duration: 0.75 }, 0);
+    });
+    if (!hasFrames) {
       st.to(cupScroll, { keyframes: [
         { rotationY: 26, duration: 0.25, ease: 'sine.inOut' },
         { rotationY: -22, duration: 0.3, ease: 'sine.inOut' },
@@ -271,12 +403,14 @@ export function initHero(spin: SpinConfig) {
       ] }, 0);
     }
     st.to(hillsEl, { yPercent: 8, duration: 1 }, 0)
-      .to([q('[data-orbit]', root), orbitLabel], { opacity: 1, duration: 0.06 }, 0.2)
-      .to(orbit, { strokeDashoffset: 0, duration: 0.32, ease: 'power1.inOut' }, 0.2)
-      .to([q('[data-orbit]', root), orbitLabel], { opacity: 0, duration: 0.1 }, 0.66)
       .to(q('[data-wash]', root), { opacity: 1, duration: 0.25 }, 0.75)
-      .to(qa('.h-huds, .h-lines, .h-foot, .h-leaves, .h-clouds', root), { opacity: 0, duration: 0.2 }, 0.78)
+      .to(qa('.h-huds, .h-lines, .h-foot, .h-leaves, .h-clouds, .h-floaters', root), { opacity: 0, duration: 0.2 }, 0.78)
       .to(q('[data-cup-pos]', root), { opacity: 0, scale: 0.92, duration: 0.15 }, 0.85);
+    if (orbit && orbitEls.length) {
+      st.to(orbitEls, { opacity: 1, duration: 0.06 }, 0.2)
+        .to(orbit, { strokeDashoffset: 0, duration: 0.32, ease: 'power1.inOut' }, 0.2)
+        .to(orbitEls, { opacity: 0, duration: 0.1 }, 0.66);
+    }
     return () => {};
   });
 
@@ -285,6 +419,6 @@ export function initHero(spin: SpinConfig) {
   addEventListener('resize', () => { placeHang(); ScrollTrigger.refresh(); });
 
   // hemat baterai: tetes berhenti saat tab tidak terlihat
-  document.addEventListener('visibilitychange', () => { if (dripTl) dripTl.paused(document.hidden); });
+  document.addEventListener('visibilitychange', () => { if (dripTl) dripTl.paused(document.hidden); if (introStarted && !introEnded) { if (document.hidden) introPlayer?.pause(); else introPlayer?.resume(); } syncLoop(); });
   void mobile;
 }

@@ -86,6 +86,34 @@ Prompt dan daftar lengkapnya ada di `docs/konsep/indonesia/prompt-dreamina-cat-a
 `assets`. Taruh file, isi path atau angka, selesai. Semua gambar dibuat berlatar krem polos
 lalu dihapus latarnya, kecuali foto menu (latar putih, tidak perlu dihapus).
 
+### Hero segar (aset baru, prompt di `docs/konsep/indonesia/07-hero-segar-prompt-dreamina.md`)
+
+Semua efek air hero berasal dari video Dreamina, bukan GSAP (GSAP hanya untuk pindah posisi saat
+gulir dan goyang kecil bahan, daun, awan, segel):
+
+- **Intro** (`assets.spinFrames`): 240 frame video Gemini 10 detik (`public/assets/frames/001..240.webp`,
+  1280x720). Tetes jatuh ke gelas, cairan memercik, bahan beterbangan mengitari gelas. Diputar SEKALI
+  otomatis saat halaman dibuka (`introFps: 24`), lalu crossfade ke loop tetes. `spinFrames.fit` menaruh
+  gelas di frame terakhir tepat di atas gelas loop. Label HUD baru muncul setelah intro.
+  Latar dihapus tanpa rembg untuk bahan: gelas = komponen terbesar mask rembg, sisanya dipisah dari
+  latar putih menurut warna (alpha = 1 - kanal terendah setelah dibagi latar), jadi bahan tidak sobek.
+- **Loop tetes** (`assets.loopFrames`): 98 frame video 4 detik (`public/assets/drip/001..098.webp`,
+  bingkai sama dengan intro). Satu tetes masuk dari tepi atas di `heroAnchors.dripOrigin`
+  (x 0.59), jatuh ke jelly, riak kecil, lalu diulang terus. Diputar setelah intro selesai dan
+  berhenti saat hero sudah lewat atau tab tersembunyi. `count: 0` = tanpa loop, tetes GSAP lama
+  dipakai lagi. Ujung daun gantung otomatis disejajarkan ke `dripOrigin`.
+- Prompt/pengaturan loop: Seedance 2.0 Mini, 4 detik, frame pertama dan terakhir sama-sama gambar
+  gelas miring (frame `frames/001.webp`) supaya loop mulus. Potong dengan ffmpeg ke WebP, hapus
+  latar dengan rembg supaya transparan, jadi `blend: 'normal'`.
+- Semua frame dimuat dulu sebelum diputar (foto diam tampil selama itu). Layar kecil memakai tiap
+  `mobileStep` frame. Reduced motion: tanpa intro dan loop, hanya foto diam.
+
+Atur di `config.ts`: `heroCup` (foto diam, rasio, tinggi kotak), `heroAnchors` (titik label pada
+frame 001), `floaters` (bahan melayang di tepi layar), `impactSplash` (percikan saat tetes kena, hanya dipakai tetes GSAP),
+dan `leafImages` (daun gantung dari `public/assets/leaves/`). Flag `showTray`, `showMouth`,
+`showOrbit` bernilai `false`; ubah ke `true` untuk memunculkan lagi tampah bambu, bukit di mulut
+gelas, dan panah "360° · gulir". Bagian di bawah ini untuk versi putar 360 lama.
+
 ### Gelas berputar 360 (prompt no. 2) — paling penting
 
 1. Potong video jadi frame WebP lebar 1080 px:

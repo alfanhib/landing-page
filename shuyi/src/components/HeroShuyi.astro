@@ -1,9 +1,13 @@
 ---
 /**
- * Hero cat air (pilihan Alf 17 Des 2026), sesuai docs/konsep/indonesia/06-hero-cat-air-2-ide-baru.jpg.
+ * Hero "segar": bukit cat air tetap, gelas miring melayang dengan frame percikan transparan.
  * Urutan lapisan (belakang ke depan): kertas krem bertepi tidak rata, bukit hijau cat air,
- * awan potongan kertas, teks kiri, gelas di tampah bambu penuh daun cincau (bukit berkabut
- * di mulut gelas), garis label, label HUD, daun gantung yang meneteskan air, segel 19 TAHUN.
+ * awan potongan kertas, daun belakang, teks kiri, bahan melayang belakang, gelas (+ percikan
+ * saat tetes kena), bahan melayang depan, garis label, label HUD, daun gantung yang meneteskan
+ * air, segel 19 TAHUN. Tampah bambu, bukit di mulut gelas dan panah 360 hanya muncul kalau
+ * flag showTray / showMouth / showOrbit di config.ts bernilai true.
+ * Efek utama berasal dari video Dreamina: canvas intro (frame percikan, diputar sekali saat
+ * halaman dibuka) dan canvas loop (tetes, diputar terus) bertumpuk di dalam slot FrameSequence.
  * Semua gerak ada di scripts/hero.ts.
  */
 import FrameSequence from '@landing/template/components/FrameSequence.astro';
@@ -16,6 +20,12 @@ import { leafPath, veinPath } from '../lib/leaves';
 const L = Object.fromEntries(layers.map((l) => [l.name, l]));
 const leaf = (i: number) => assets.leafImages[i] || undefined;
 const f = assets.spinFrames;
+const hc = assets.heroCup;
+const A = assets.heroAnchors;
+const floatStyle = (o: (typeof assets.floaters)[number]) =>
+  `left:${o.x};top:${o.y};width:${o.w};rotate:${o.rot}deg;` + (o.blur ? `filter:blur(${o.blur}px);` : '');
+const floatsBack = assets.floaters.filter((o) => !o.front);
+const floatsFront = assets.floaters.filter((o) => o.front);
 
 /* bukit latar: hijau pastel, landai, makin rapat ke kanan bawah */
 const bgHills = hills(5, 1600, 700, [
@@ -132,8 +142,12 @@ const clouds = [
     </div>
 
     <!-- gelas: posisi > tampah + (scroll > melayang > intro) -->
-    <div class="cup-pos" data-cup-pos>
-      {assets.trayImage ? (
+    <div class="h-floaters h-floaters-back" aria-hidden="true">
+      {floatsBack.map((o) => <img src={o.src} data-floater data-depth={o.depth} alt="" aria-hidden="true" decoding="async" style={floatStyle(o)} />)}
+    </div>
+
+    <div class="cup-pos" data-cup-pos style={`--cup-aspect:${hc.aspect};--cup-h:${hc.height};--cup-h-m:${hc.heightMobile}`}>
+      {assets.showTray && (assets.trayImage ? (
         <img class="tray tray-back tray-img" data-tray src={assets.trayImage} alt="" aria-hidden="true" decoding="async" />
       ) : (
       <svg class="tray tray-back" data-tray viewBox="0 0 1000 320" aria-hidden="true">
@@ -165,12 +179,12 @@ const clouds = [
           </g>
         ))}
       </svg>
-      )}
+      ))}
 
       <div class="cup-scroll" data-cup-scroll>
         <div class="cup-float" data-cup-float>
           <div class="cup-intro" data-cup-intro>
-            {assets.mouthImage ? (
+            {assets.showMouth && (assets.mouthImage ? (
               <img class="cup-mouth" data-mouth src={assets.mouthImage} alt="" aria-hidden="true" decoding="async" />
             ) : (
             <svg class="cup-mouth" data-mouth viewBox="0 0 300 230" aria-hidden="true">
@@ -191,20 +205,26 @@ const clouds = [
                 <path d={tipD(t.len)} fill="#4f7d3f" transform={`translate(${t.x.toFixed(1)} ${t.y.toFixed(1)}) rotate(${t.rot.toFixed(1)})`} />
               ))}
             </svg>
-            )}
+            ))}
             <FrameSequence
               class="cup"
-              still={assets.cupStill}
+              still={hc.still}
               alt="Shuyi Signature Grass Jelly Milk Tea: cincau, anggur, nata de coco, kacang merah dan teh susu dalam gelas"
               blend={f.blend}
-            />
-            {layers.map((l) => <i class="anchor" data-anchor={l.name} style={`left:${l.anchor[0] * 100}%;top:${l.anchor[1] * 100}%`} />)}
-            <i class="anchor" data-anchor="surface" style="left:50%;top:3.5%" />
+            >
+              <canvas class="fs-canvas fs-loop" data-loop-canvas aria-hidden="true" style={`mix-blend-mode:${f.blend}`}></canvas>
+            </FrameSequence>
+            {layers.map((l) => <i class="anchor" data-anchor={l.name} style={`left:${A[l.name][0] * 100}%;top:${A[l.name][1] * 100}%`} />)}
+            <i class="anchor" data-anchor="drip-origin" style={`left:${A.dripOrigin[0] * 100}%;top:${A.dripOrigin[1] * 100}%`} />
+            <i class="anchor" data-anchor="surface" style={`left:${A.surface[0] * 100}%;top:${A.surface[1] * 100}%`} />
+            {assets.impactSplash && (
+              <img class="impact-splash" data-impact-splash src={assets.impactSplash} alt="" aria-hidden="true" decoding="async" style={`left:${A.surface[0] * 100}%;top:${A.surface[1] * 100}%`} />
+            )}
           </div>
         </div>
       </div>
 
-      {assets.trayFrontImage ? (
+      {assets.showTray && (assets.trayFrontImage ? (
         <img class="tray tray-front tray-img" src={assets.trayFrontImage} alt="" aria-hidden="true" decoding="async" />
       ) : !assets.trayImage && (
       <svg class="tray tray-front" viewBox="0 0 1000 320" aria-hidden="true">
@@ -215,7 +235,11 @@ const clouds = [
           </g>
         ))}
       </svg>
-      )}
+      ))}
+    </div>
+
+    <div class="h-floaters h-floaters-front" aria-hidden="true">
+      {floatsFront.map((o) => <img src={o.src} data-floater data-depth={o.depth} alt="" aria-hidden="true" decoding="async" style={floatStyle(o)} />)}
     </div>
 
     <svg class="h-lines" data-lines aria-hidden="true">
@@ -231,11 +255,15 @@ const clouds = [
       <Hud id="Teh susu segar" name="Teh susu segar" n={L['Teh susu segar'].n} set="b" pos={[66, 68]} posM={[46, 69]} />
     </div>
 
-    <svg class="h-orbit" data-orbit viewBox="0 0 400 120" aria-hidden="true">
-      <defs><marker id="orbit-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="orbit-head" /></marker></defs>
-      <path class="orbit-path" d="M 354 78 A 170 42 0 1 1 364 49" marker-end="url(#orbit-arrow)" pathLength="1" />
-    </svg>
-    <span class="h-orbit-label" data-orbit-label aria-hidden="true">360° · gulir</span>
+    {assets.showOrbit && (
+      <>
+        <svg class="h-orbit" data-orbit viewBox="0 0 400 120" aria-hidden="true">
+          <defs><marker id="orbit-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="orbit-head" /></marker></defs>
+          <path class="orbit-path" d="M 354 78 A 170 42 0 1 1 364 49" marker-end="url(#orbit-arrow)" pathLength="1" />
+        </svg>
+        <span class="h-orbit-label" data-orbit-label aria-hidden="true">360° · gulir</span>
+      </>
+    )}
 
     <!-- daun gantung yang meneteskan air ke mulut gelas -->
     <div class="h-leaves h-leaves-front" aria-hidden="true">
@@ -277,5 +305,5 @@ const clouds = [
 <script>
   import { initHero } from '../scripts/hero';
   import { assets } from '../config';
-  initHero(assets.spinFrames);
+  initHero(assets.spinFrames, { loop: assets.loopFrames });
 </script>

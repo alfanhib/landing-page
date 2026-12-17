@@ -18,7 +18,9 @@ npm run build:shuyi    # hasil statis di shuyi/dist/
    "Mulai Rp25.000", daftar kota gerai, 书亦烧仙草 di kotak merah. Saat discroll gelas tegak dan
    berputar, panah 360° tergambar, label berganti ke set kedua, lalu latar memudar.
 2. **Isi gelas** (dipin): gelas dipotong 5 lapisan yang merenggang, 01 sampai 05.
-3. **Menu terlaris**: 6 menu dengan harga Indonesia, digeser horizontal saat scroll.
+3. **Menu terlaris**: 6 kartu berfoto produk (gaya deretan gelas di shuyimd.com) dengan harga Indonesia,
+   digeser horizontal saat scroll. Gelas naik dan tegak pelan saat kartunya masuk, dan sedikit
+   terangkat saat kursor di atasnya.
 4. **Tentang kami**: cerita merek, angka 2007 / 5 kota / 5.000+ gerai berhitung naik.
 5. **Halal & Gerai**: kartu halal dan kartu merah berisi 5 kota, tombol ke pencarian gerai.
 6. **Footer**: ajakan cari gerai, kota, Instagram @shuyi.indonesia.
@@ -32,6 +34,28 @@ Sengaja tidak dipakai karena belum bisa dipastikan: alamat kantor, nama perusaha
 program kemitraan, tanggal Shuyi masuk Indonesia. Tombol "Cari gerai" membuka pencarian
 Google Maps, karena situs resmi Indonesia belum ditemukan.
 `prefers-reduced-motion` mematikan semua gerak besar.
+
+## Foto menu
+
+Foto ada di `public/assets/menu/` (WebP 720×720, latar putih, logo dan tulisan disclaimer di
+foto aslinya dihapus). Di kartu, foto dicampur `multiply` sehingga latar putihnya jadi krem.
+Semua dari situs resmi Shuyi Malaysia, karena Shuyi Indonesia belum punya foto produk di web:
+
+| Menu Indonesia | File | Sumber |
+|---|---|---|
+| Signature Grass Jelly Milk Tea | `signature-grass-jelly-milk-tea.webp` | shuyimalaysia.com.my, produk "SHUYI GRASS JELLY TEA" (书亦烧仙草) |
+| Camelia Fresh Milk Tea | `camelia-fresh-milk-tea.webp` | shuyimalaysia.com.my, Best Sellers "山茶花鲜奶茶 Camellia Fresh Milk Tea" |
+| Grass Jelly Cool Cincau Tea | `grass-jelly-cool-tea.webp` | shuyimalaysia.com.my, produk "Oriental Grass Jelly Herbal Tea" (teh herbal dengan cincau) |
+
+Belum ada foto yang jelas sama, jadi kartunya bertuliskan "Foto menyusul":
+- **Milk Grass Jelly**: Malaysia hanya punya "Cheese Milk Grass Jelly" dan "Roasted Grass Jelly with Milk".
+- **Cheese Lava Boba Grass Jelly**: tidak ada di situs Malaysia.
+- **Creamy Mango Sago**: Malaysia punya "Mango Pomelo Sago" (ada jeruk bali), belum pasti sama.
+
+Cara menambah foto: simpan WebP persegi berlatar putih di `public/assets/menu/`, lalu isi
+`photo: '/assets/menu/nama-file.webp'` pada menu itu di `src/config.ts`. Foto dari Instagram
+@shuyi.indonesia atau foto sendiri di gerai paling cocok. Sebelum tayang, sebaiknya pastikan
+foto Malaysia boleh dipakai untuk Indonesia.
 
 ## Aset sekarang (cadangan)
 

@@ -1,6 +1,9 @@
 ---
-/** Menu terlaris: nama minuman besar yang bergeser ke samping mengikuti scroll, dengan harga. */
-import { assets, site } from '../config';
+/**
+ * Menu terlaris: kartu berfoto produk (gaya deretan gelas di shuyimd.com), digeser ke samping
+ * mengikuti scroll. Menu tanpa foto memakai kartu "Foto menyusul".
+ */
+import { site } from '../config';
 ---
 
 <section id="menu" class="menu" aria-labelledby="menu-title">
@@ -12,11 +15,29 @@ import { assets, site } from '../config';
     </div>
     <ol class="menu-track" data-menu-track>
       {site.bestSellers.map((b, i) => (
-        <li class:list={['menu-item', b.signature && 'is-sig']}>
-          <span class="mi-n">0{i + 1}</span>
-          <span class="mi-name">{b.name}{b.zh && <em>{b.zh}</em>}</span>
-          <span class="mi-meta"><span class="mi-note">{b.note}</span><span class="mi-price">{b.price}</span></span>
-          {b.signature && <img class="mi-cup" src={assets.cupStill} alt="" aria-hidden="true" />}
+        <li class:list={['menu-card', b.signature && 'is-sig', !b.photo && 'no-photo']}>
+          <div class="mc-photo">
+            <span class="mc-n">0{i + 1}</span>
+            {b.signature && <span class="mc-tag">Signature</span>}
+            {b.photo ? (
+              <img src={b.photo} alt={b.name} width="720" height="720" loading="lazy" decoding="async" data-mc-img />
+            ) : (
+              <span class="mc-empty" aria-hidden="true">
+                <svg viewBox="0 0 80 120" fill="none" stroke="currentColor" stroke-width="1.4">
+                  <path d="M10 18 H70 L62 112 H18 Z" />
+                  <path d="M6 12 H74 V18 H6 Z" />
+                  <path d="M16 70 H64" stroke-dasharray="3 4" />
+                </svg>
+                <span>Foto menyusul</span>
+              </span>
+            )}
+          </div>
+          <div class="mc-body">
+            {b.zh && <span class="mc-zh">{b.zh}</span>}
+            <h3 class="mc-name">{b.name}</h3>
+            <p class="mc-note">{b.note}</p>
+            <p class="mc-price">{b.price}</p>
+          </div>
         </li>
       ))}
     </ol>
@@ -30,12 +51,15 @@ import { assets, site } from '../config';
   const track = root.querySelector<HTMLElement>('[data-menu-track]')!;
   if (!reducedMotion()) {
     const dist = () => Math.max(0, track.scrollWidth - innerWidth + innerWidth * 0.08);
+    const cards = root.querySelectorAll<HTMLElement>('.menu-card');
+    const imgs = root.querySelectorAll<HTMLElement>('[data-mc-img], .mc-empty');
     gsap.timeline({
       scrollTrigger: { trigger: root, start: 'top top', end: () => `+=${dist() + innerHeight * 0.4}`, pin: true, scrub: 1, invalidateOnRefresh: true },
     })
       .from(root.querySelectorAll('.menu-head > *'), { y: 30, opacity: 0, stagger: 0.05, duration: 0.15 }, 0)
       .to(track, { x: () => -dist(), ease: 'none', duration: 1 }, 0.05)
-      .from(root.querySelectorAll('.menu-item'), { opacity: 0.15, stagger: 0.12, duration: 0.2 }, 0.05);
-    gsap.to(root.querySelector('.mi-cup'), { rotation: 8, y: -12, duration: 2.6, ease: 'sine.inOut', yoyo: true, repeat: -1, startAt: { rotation: -6 } });
+      .from(cards, { y: 60, opacity: 0, stagger: 0.08, duration: 0.18 }, 0.02)
+      // Gelas naik dan tegak pelan saat kartunya masuk, seperti melayang dari meja.
+      .from(imgs, { yPercent: 14, rotation: (i) => (i % 2 ? 5 : -5), scale: 0.92, stagger: 0.12, duration: 0.3, ease: 'power2.out' }, 0.05);
   }
 </script>

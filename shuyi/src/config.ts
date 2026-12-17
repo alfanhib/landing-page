@@ -67,14 +67,17 @@ export const site = {
   priceFrom: 'Rp25.000',
   story:
     'SHUYI Grass Jelly & Tea adalah merek teh seduh segar asal Tiongkok yang sudah 19 tahun menekuni minuman teh sejak 2007. Berawal dari cincau, Shuyi tumbuh menjadi salah satu merek acuan di industri minuman teh.',
+  // Foto produk: foto resmi Shuyi Malaysia (shuyimalaysia.com.my) yang jelas sama minumannya.
+  // Menu tanpa `photo` tampil dengan kartu kosong "Foto menyusul" sampai fotonya ada.
+  // Sumber tiap foto ada di README, bagian "Foto menu".
   bestSellers: [
-    { name: 'Signature Grass Jelly Milk Tea', zh: '书亦烧仙草', price: 'Rp25.000 / Rp30.000', note: 'Cincau, teh susu dan topping', signature: true },
+    { name: 'Signature Grass Jelly Milk Tea', zh: '书亦烧仙草', price: 'Rp25.000 / Rp30.000', note: 'Cincau, teh susu dan topping', signature: true, photo: '/assets/menu/signature-grass-jelly-milk-tea.webp' },
     { name: 'Milk Grass Jelly', price: 'Rp28.000 / Rp33.000', note: 'Cincau dengan susu' },
     { name: 'Cheese Lava Boba Grass Jelly', price: 'Rp25.000', note: 'Cincau, boba dan keju' },
-    { name: 'Grass Jelly Cool Cincau Tea', price: 'Rp20.000', note: 'Teh cincau dingin' },
-    { name: 'Camelia Fresh Milk Tea', price: 'Rp23.000 / Rp27.000', note: 'Teh susu segar' },
+    { name: 'Grass Jelly Cool Cincau Tea', price: 'Rp20.000', note: 'Teh cincau dingin', photo: '/assets/menu/grass-jelly-cool-tea.webp' },
+    { name: 'Camelia Fresh Milk Tea', zh: '山茶花鲜奶茶', price: 'Rp23.000 / Rp27.000', note: 'Teh susu segar', photo: '/assets/menu/camelia-fresh-milk-tea.webp' },
     { name: 'Creamy Mango Sago', price: 'Rp40.000', note: 'Mangga dan sagu' },
-  ],
+  ] as { name: string; zh?: string; price: string; note: string; signature?: boolean; photo?: string }[],
   priceNote: 'Harga dua ukuran. Topping tambahan Rp5.000. Harga bisa berbeda di tiap gerai.',
   categories: ['Cincau', 'Teh susu segar', 'Teh buah segar'],
   halal: {

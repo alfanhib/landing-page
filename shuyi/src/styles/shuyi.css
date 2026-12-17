@@ -203,22 +203,29 @@ html.lenis, html.lenis body { height: auto; }
 
 /* ---------- menu terlaris ---------- */
 .menu { position: relative; background: var(--milk); color: var(--ink); }
-.menu-pin { position: relative; height: 100vh; height: 100svh; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 8vh; }
+.menu-pin { position: relative; height: 100vh; height: 100svh; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 5vh; }
 .menu-head { padding: 0 var(--pad); display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 20px 40px; }
 .menu-head .eyebrow { grid-column: 1 / -1; }
 .menu-title { margin: 0; font-weight: 500; font-size: clamp(34px, 4.4vw, 76px); line-height: .95; letter-spacing: -.03em; max-width: 15ch; }
 .menu-cats { display: flex; gap: 10px; flex-wrap: wrap; font: 400 12px/1 var(--font-mono); letter-spacing: .2em; text-transform: uppercase; }
 .menu-cats li { border: 1px solid currentColor; border-radius: 999px; padding: 10px 16px; }
-.menu-track { display: flex; gap: 6vw; padding: 0 var(--pad); width: max-content; will-change: transform; }
-.menu-item { position: relative; display: grid; grid-template-columns: auto auto; column-gap: 26px; row-gap: 22px; padding-top: 30px; border-top: 1px solid var(--line); }
-.mi-n { grid-row: 1 / 3; font: 500 13px/1 var(--font-mono); color: var(--red); letter-spacing: .2em; }
-.mi-name { display: flex; align-items: baseline; gap: .35em; font-weight: 500; font-size: clamp(40px, 5.6vw, 96px); line-height: 1; letter-spacing: -.035em; white-space: nowrap; }
-.mi-name em { font: 400 .42em/1 var(--zh); font-style: normal; color: var(--red); letter-spacing: .04em; }
-.mi-meta { display: flex; align-items: center; gap: 24px; font: 400 clamp(12px, 1vw, 16px)/1.4 var(--font-mono); letter-spacing: .18em; text-transform: uppercase; }
-.mi-note { color: var(--ink-2); }
-.mi-price { color: var(--red); font-weight: 500; }
-.menu-item.is-sig .mi-name { color: var(--red); }
-.mi-cup { position: absolute; right: -8vw; top: -22vh; height: 32vh; width: auto; pointer-events: none; filter: drop-shadow(0 20px 26px rgba(80,52,28,.28)); }
+.menu-track { display: flex; gap: clamp(18px, 2.2vw, 34px); padding: 0 var(--pad); width: max-content; will-change: transform; }
+.menu-card { width: clamp(250px, 22vw, 340px); display: flex; flex-direction: column; gap: 18px; }
+.mc-photo { position: relative; aspect-ratio: 1 / 1.08; border-radius: 26px; background: var(--paper-hi); overflow: hidden; display: grid; place-items: center; box-shadow: inset 0 0 0 1px var(--line); }
+.mc-photo::before { content: ''; position: absolute; left: 50%; top: 54%; width: 72%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: var(--rose); opacity: .45; }
+.mc-photo img { position: relative; width: 92%; height: auto; mix-blend-mode: multiply; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+.menu-card:hover .mc-photo img { transform: translateY(-10px) rotate(-2deg) scale(1.03); }
+.mc-n { position: absolute; left: 18px; top: 16px; z-index: 1; font: 500 12px/1 var(--font-mono); letter-spacing: .2em; color: var(--red); }
+.mc-tag { position: absolute; right: 14px; top: 12px; z-index: 1; padding: 7px 11px; border-radius: 999px; background: var(--red); color: var(--milk); font: 500 10px/1 var(--font-mono); letter-spacing: .18em; text-transform: uppercase; }
+.mc-empty { position: relative; display: grid; justify-items: center; gap: 14px; color: var(--ink-2); font: 400 11px/1 var(--font-mono); letter-spacing: .2em; text-transform: uppercase; }
+.mc-empty svg { width: 64px; height: auto; opacity: .55; }
+.no-photo .mc-photo { background: repeating-linear-gradient(135deg, var(--paper-hi) 0 14px, var(--paper) 14px 15px); }
+.mc-body { display: grid; gap: 6px; padding: 0 4px; }
+.mc-zh { font: 400 13px/1 var(--zh); letter-spacing: .08em; color: var(--red); }
+.mc-name { margin: 0; font-weight: 500; font-size: clamp(20px, 1.6vw, 26px); line-height: 1.1; letter-spacing: -.02em; }
+.mc-note { margin: 0; font: 400 12px/1.4 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
+.mc-price { margin: 6px 0 0; font: 500 15px/1 var(--font-mono); letter-spacing: .08em; color: var(--red); }
+.is-sig .mc-name { color: var(--red); }
 .menu-note { padding: 0 var(--pad); margin: 0; font: 400 11px/1.6 var(--font-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-2); }
 
 /* ---------- story ---------- */
@@ -270,4 +277,12 @@ html.lenis, html.lenis body { height: auto; }
 @media (prefers-reduced-motion: reduce) {
   .hud { visibility: visible; opacity: 1; }
   .hud[data-set="b"] { visibility: hidden; opacity: 0; }
+}
+
+/* menu terlaris: kartu berfoto di layar pendek dan ponsel */
+@media (max-height: 800px) and (min-width: 721px) { .menu-card { width: clamp(220px, 18vw, 290px); } .menu-pin { gap: 3.5vh; } }
+@media (max-width: 720px) {
+  .menu-head { grid-template-columns: 1fr; }
+  .menu-card { width: 68vw; }
+  .mc-photo { aspect-ratio: 1 / 1; }
 }

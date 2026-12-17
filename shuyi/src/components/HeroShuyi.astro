@@ -133,6 +133,9 @@ const clouds = [
 
     <!-- gelas: posisi > tampah + (scroll > melayang > intro) -->
     <div class="cup-pos" data-cup-pos>
+      {assets.trayImage ? (
+        <img class="tray tray-back tray-img" data-tray src={assets.trayImage} alt="" aria-hidden="true" decoding="async" />
+      ) : (
       <svg class="tray tray-back" data-tray viewBox="0 0 1000 320" aria-hidden="true">
         <defs>
           <pattern id="weave" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -162,10 +165,14 @@ const clouds = [
           </g>
         ))}
       </svg>
+      )}
 
       <div class="cup-scroll" data-cup-scroll>
         <div class="cup-float" data-cup-float>
           <div class="cup-intro" data-cup-intro>
+            {assets.mouthImage ? (
+              <img class="cup-mouth" data-mouth src={assets.mouthImage} alt="" aria-hidden="true" decoding="async" />
+            ) : (
             <svg class="cup-mouth" data-mouth viewBox="0 0 300 230" aria-hidden="true">
               <defs>
                 <linearGradient id="mouth-fade" x1="0" y1="0" x2="0" y2="1">
@@ -184,6 +191,7 @@ const clouds = [
                 <path d={tipD(t.len)} fill="#4f7d3f" transform={`translate(${t.x.toFixed(1)} ${t.y.toFixed(1)}) rotate(${t.rot.toFixed(1)})`} />
               ))}
             </svg>
+            )}
             <FrameSequence
               class="cup"
               still={assets.cupStill}
@@ -196,6 +204,9 @@ const clouds = [
         </div>
       </div>
 
+      {assets.trayFrontImage ? (
+        <img class="tray tray-front tray-img" src={assets.trayFrontImage} alt="" aria-hidden="true" decoding="async" />
+      ) : !assets.trayImage && (
       <svg class="tray tray-front" viewBox="0 0 1000 320" aria-hidden="true">
         {frontLeaves.map((l) => (
           <g transform={`translate(${l.x.toFixed(1)} ${l.y.toFixed(1)}) scale(1 .55) rotate(${l.rot.toFixed(1)})`}>
@@ -204,6 +215,7 @@ const clouds = [
           </g>
         ))}
       </svg>
+      )}
     </div>
 
     <svg class="h-lines" data-lines aria-hidden="true">

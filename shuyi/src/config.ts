@@ -27,17 +27,25 @@ export const assets = {
   },
 
   /**
-   * PNG daun cincau dari Dreamina (prompt no. 4), latar transparan.
-   * Kosong = daun SVG bawaan. Urutan: atas-tengah (menggantung), kanan-atas,
-   * kiri-bawah, kanan-bawah, kiri-belakang (blur), kanan-belakang (blur).
+   * Tampah bambu berisi daun cincau di bawah gelas (prompt Dreamina no. 3), PNG/WebP
+   * transparan dengan perbandingan 1000:320. Kosong = tampah SVG bawaan.
+   * trayFrontImage (opsional) = hanya daun yang menutupi kaki gelas, ukuran kanvas sama.
+   */
+  trayImage: '',
+  trayFrontImage: '',
+
+  /** pemandangan bukit cat air di mulut gelas (prompt no. 4), transparan, 300:230. Kosong = SVG. */
+  mouthImage: '',
+
+  /**
+   * PNG daun cincau dari Dreamina (prompt no. 5), latar transparan. Kosong = daun SVG.
+   * Hero cat air memakai urutan 0 (menggantung di atas gelas, tetes jatuh dari sini),
+   * 4 (belakang tengah, diblur) dan 5 (belakang kanan, diblur). Urutan 1 sampai 3 tidak dipakai.
    */
   leafImages: [] as string[],
 
-  /** opsional: video loop daun + tetes (prompt no. 5). Kosong = tetes GSAP. */
+  /** opsional: video loop daun + tetes (prompt no. 6). Kosong = tetes GSAP. */
   dripLoopVideo: '',
-
-  /** potongan grass jelly + kacang merah untuk depan (prompt no. 3 bisa menggantikan) */
-  jellyFront: '/assets/brand/dish.webp',
   /** logo merah untuk latar krem (dibuat dari logo putih), logo putih untuk footer gelap */
   logoRed: '/assets/brand/logo-red.png',
   logoLight: '/assets/brand/logo-light.png',

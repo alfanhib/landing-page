@@ -20,8 +20,8 @@ export const assets = {
     start: 1,
     pad: 3,
     mobileStep: 2,
-    /** 'lighten' kalau frame berlatar gelap #15110C, 'normal' kalau frame transparan */
-    blend: 'normal' as 'normal' | 'lighten',
+    /** 'normal' kalau frame transparan, 'multiply' kalau frame berlatar putih/krem polos */
+    blend: 'normal' as 'normal' | 'multiply' | 'lighten',
     /** geser/perbesar canvas supaya gelas di frame pas dengan foto diam */
     fit: { scale: 1, x: 0, y: 0 },
   },
@@ -38,47 +38,51 @@ export const assets = {
 
   /** potongan grass jelly + kacang merah untuk depan (prompt no. 3 bisa menggantikan) */
   jellyFront: '/assets/brand/dish.webp',
-  peony: '/assets/brand/peony-line.webp',
+  /** logo merah untuk latar krem (dibuat dari logo putih), logo putih untuk footer gelap */
+  logoRed: '/assets/brand/logo-red.png',
   logoLight: '/assets/brand/logo-light.png',
-  logoDark: '/assets/brand/logo-dark.png',
 };
 
-/** Lapisan gelas: batas potongan dalam piksel foto gelas (tinggi 1001) dan titik label. */
+/**
+ * Lapisan gelas: batas potongan dalam piksel foto gelas (tinggi 1001) dan titik label.
+ * Nama mengikuti isi yang terlihat di foto gelas. Isi gelas di gerai Indonesia belum dicek.
+ */
 export const layers = [
-  { n: '01', name: 'Grass jelly', zh: '仙草', from: 0, to: 228, anchor: [0.6, 0.08] },
-  { n: '02', name: 'Grapes', from: 228, to: 372, anchor: [0.5, 0.33] },
-  { n: '03', name: 'Coconut jelly', from: 372, to: 430, anchor: [0.62, 0.4] },
-  { n: '04', name: 'Red beans', from: 430, to: 498, anchor: [0.78, 0.455] },
-  { n: '05', name: 'Fresh milk tea', from: 498, to: 1001, anchor: [0.8, 0.74] },
+  { n: '01', name: 'Cincau', zh: '仙草', from: 0, to: 228, anchor: [0.6, 0.08] },
+  { n: '02', name: 'Anggur', from: 228, to: 372, anchor: [0.5, 0.33] },
+  { n: '03', name: 'Nata de coco', from: 372, to: 430, anchor: [0.62, 0.4] },
+  { n: '04', name: 'Kacang merah', from: 430, to: 498, anchor: [0.78, 0.455] },
+  { n: '05', name: 'Teh susu segar', from: 498, to: 1001, anchor: [0.8, 0.74] },
 ] as const;
 
-/** Isi dari shuyimalaysia.com.my (kalimat asli situs, tidak dikarang). */
+/**
+ * Isi versi Indonesia (docs/konsep/indonesia/perubahan-untuk-indonesia.md).
+ * Menu dan harga dari artikel IDN Times 9 Mei 2026, bisa sudah berubah.
+ * Kota gerai dari artikel yang sama. Cerita merek diterjemahkan dari situs resmi Shuyi.
+ * Belum dipastikan, jadi tidak dipakai: alamat kantor, nama perusahaan, program kemitraan,
+ * tanggal masuk Indonesia, halaman halal resmi.
+ */
 export const site = {
-  url: 'https://www.shuyimalaysia.com.my',
-  signature:
-    'A smooth and refreshing milk tea crafted with grass jelly and a mix of red beans, peanuts, grapes, pearls, and coconut jelly.',
+  signature: 'Teh susu yang lembut dan segar dengan cincau, kacang merah, anggur, nata de coco, dan topping berlapis.',
+  priceFrom: 'Rp25.000',
   story:
-    'SHUYI Grass Jelly & Tea, a leading Chinese freshly brewed tea beverage brand, has been deeply involved in the tea beverage industry for 19 years since 2007. With the foundation of Grass Jelly, it has achieved numerous accomplishments and become a benchmark brand in the tea beverage industry.',
+    'SHUYI Grass Jelly & Tea adalah merek teh seduh segar asal Tiongkok yang sudah 19 tahun menekuni minuman teh sejak 2007. Berawal dari cincau, Shuyi tumbuh menjadi salah satu merek acuan di industri minuman teh.',
   bestSellers: [
-    { zh: '书亦烧仙草', en: 'Signature Grass Jelly Milk Tea', signature: true },
-    { zh: '葡萄冻冻', en: 'Grape Jelly' },
-    { zh: '山茶花鲜奶茶', en: 'Camellia Fresh Milk Tea' },
-    { zh: '杨枝甘露', en: 'Mango Pomelo Sago' },
-    { zh: '芋泥珍珠碎碎冰', en: 'Taro Pearl Crushed Ice' },
+    { name: 'Signature Grass Jelly Milk Tea', zh: '书亦烧仙草', price: 'Rp25.000 / Rp30.000', note: 'Cincau, teh susu dan topping', signature: true },
+    { name: 'Milk Grass Jelly', price: 'Rp28.000 / Rp33.000', note: 'Cincau dengan susu' },
+    { name: 'Cheese Lava Boba Grass Jelly', price: 'Rp25.000', note: 'Cincau, boba dan keju' },
+    { name: 'Grass Jelly Cool Cincau Tea', price: 'Rp20.000', note: 'Teh cincau dingin' },
+    { name: 'Camelia Fresh Milk Tea', price: 'Rp23.000 / Rp27.000', note: 'Teh susu segar' },
+    { name: 'Creamy Mango Sago', price: 'Rp40.000', note: 'Mangga dan sagu' },
   ],
-  categories: ['Grass Jelly', 'Fresh Fruit Tea', 'Fresh Milk Tea'],
+  priceNote: 'Harga dua ukuran. Topping tambahan Rp5.000. Harga bisa berbeda di tiap gerai.',
+  categories: ['Cincau', 'Teh susu segar', 'Teh buah segar'],
   halal: {
-    title: 'Halal Certification Event',
-    date: '04.07.2026',
-    text: 'A special milestone celebrating our journey towards quality, trust, and excellence.',
-    href: 'https://www.shuyimalaysia.com.my/halalshuyimalaysia',
+    title: 'Halal untuk semua.',
+    text: 'Shuyi Indonesia menyajikan cincau dan teh yang bisa dinikmati siapa saja.',
   },
-  franchise: {
-    text: 'Join one of the fastest-growing tea brands and bring Shuyi Grass Jelly & Tea to your community.',
-    href: 'https://www.shuyimalaysia.com.my/franchiseshuyimalaysia',
-  },
-  company: 'YIASPIRE CATERING MANAGEMENT (MALAYSIA) SDN BHD',
-  address: ['V03-06-07, Designer Office', 'Lingkaran SV, Sunway Velocity', 'Taman Maluri, 55100 Kuala Lumpur'],
-  locationHref: 'https://www.shuyimalaysia.com.my/blank',
-  instagramTag: '#shuyi_my',
+  cities: ['Depok', 'Surabaya', 'Malang', 'Lombok', 'Makassar'],
+  /** pencarian gerai di Google Maps (belum ada situs resmi Indonesia yang ditemukan) */
+  locationHref: 'https://www.google.com/maps/search/?api=1&query=Shuyi+Grass+Jelly+Indonesia',
+  instagram: { handle: '@shuyi.indonesia', href: 'https://www.instagram.com/shuyi.indonesia/' },
 };

@@ -1,25 +1,26 @@
 ---
-/** Best sellers: nama minuman besar yang bergeser ke samping mengikuti scroll. */
+/** Menu terlaris: nama minuman besar yang bergeser ke samping mengikuti scroll, dengan harga. */
 import { assets, site } from '../config';
 ---
 
 <section id="menu" class="menu" aria-labelledby="menu-title">
   <div class="menu-pin" data-menu>
     <div class="menu-head">
-      <p class="eyebrow"><span>03 — Best sellers</span></p>
-      <h2 id="menu-title" class="menu-title">Five cups people come back for.</h2>
+      <p class="eyebrow"><span>03 — Menu terlaris</span></p>
+      <h2 id="menu-title" class="menu-title">Yang paling sering dipesan lagi.</h2>
       <ul class="menu-cats">{site.categories.map((c) => <li>{c}</li>)}</ul>
     </div>
     <ol class="menu-track" data-menu-track>
       {site.bestSellers.map((b, i) => (
         <li class:list={['menu-item', b.signature && 'is-sig']}>
           <span class="mi-n">0{i + 1}</span>
-          <span class="mi-zh">{b.zh}</span>
-          <span class="mi-en">{b.en}</span>
+          <span class="mi-name">{b.name}{b.zh && <em>{b.zh}</em>}</span>
+          <span class="mi-meta"><span class="mi-note">{b.note}</span><span class="mi-price">{b.price}</span></span>
           {b.signature && <img class="mi-cup" src={assets.cupStill} alt="" aria-hidden="true" />}
         </li>
       ))}
     </ol>
+    <p class="menu-note">{site.priceNote}</p>
   </div>
 </section>
 

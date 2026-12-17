@@ -1,7 +1,8 @@
-# Shuyi Malaysia (revamp)
+# Shuyi Grass Jelly & Tea Indonesia (revamp)
 
-Landing page beranimasi untuk Shuyi (书亦烧仙草) Malaysia. Konsep, gambar sebelum/sesudah,
-rencana animasi dan prompt Dreamina ada di `docs/konsep/`.
+Landing page beranimasi untuk Shuyi (书亦烧仙草) Indonesia. Konsep versi Indonesia ada di
+`docs/konsep/indonesia/` (gambar hero, storyboard, dan daftar perubahan). Konsep awal versi
+Malaysia (tema gelap) tetap ada di `docs/konsep/`.
 
 ```bash
 npm install            # sekali, dari root repo
@@ -11,19 +12,25 @@ npm run build:shuyi    # hasil statis di shuyi/dist/
 
 ## Isi halaman
 
-1. **Hero** (dipin, scroll 220%): latar coklat tua + motif peony emas, tulisan SINCE / 2007 dan
-   GRASS JELLY, gelas mengambang, label HUD dengan garis ke lapisan gelas, daun cincau di tepi
-   yang bergoyang, tetes air jatuh dari ujung daun atas ke permukaan cincau (riak + cipratan),
-   potongan jelly di depan, badge Halal, 书亦烧仙草 vertikal, gerak kecil mengikuti mouse.
-   Saat discroll gelas tegak dan berputar, label berganti ke set kedua, lalu latar berubah ke warna susu.
-2. **What's inside** (dipin): gelas dipotong 5 lapisan yang merenggang, nomor 01 sampai 05.
-3. **Best sellers**: 5 menu dari situs Shuyi, digeser horizontal saat scroll.
-4. **Story**: teks dari situs Shuyi, angka 2007 / 5000+ / 80%+ berhitung naik.
-5. **Halal & Franchise**: event sertifikasi Halal 04.07.2026 dan ajakan franchise, link ke halaman Shuyi.
-6. **Footer / lokasi**: alamat kantor, link ke halaman lokasi Shuyi.
+1. **Hero** (dipin, scroll 220%): kertas krem, lingkaran merah pucat, lanskap tinta tipis,
+   tulisan SEJAK / 2007 dan CINCAU (merah), gelas mengambang, label lapisan dengan garis,
+   daun cincau yang bergoyang dan meneteskan air ke permukaan cincau, badge Halal, harga
+   "Mulai Rp25.000", daftar kota gerai, 书亦烧仙草 di kotak merah. Saat discroll gelas tegak dan
+   berputar, panah 360° tergambar, label berganti ke set kedua, lalu latar memudar.
+2. **Isi gelas** (dipin): gelas dipotong 5 lapisan yang merenggang, 01 sampai 05.
+3. **Menu terlaris**: 6 menu dengan harga Indonesia, digeser horizontal saat scroll.
+4. **Tentang kami**: cerita merek, angka 2007 / 5 kota / 5.000+ gerai berhitung naik.
+5. **Halal & Gerai**: kartu halal dan kartu merah berisi 5 kota, tombol ke pencarian gerai.
+6. **Footer**: ajakan cari gerai, kota, Instagram @shuyi.indonesia.
 
-Semua teks, menu dan alamat diambil dari shuyimalaysia.com.my (`src/config.ts`, objek `site`).
-Judul pendek seperti "Five cups people come back for." dan "19 years of grass jelly" tulisan kita.
+Semua teks ada di `src/config.ts` (objek `site`). Sumbernya:
+- menu, harga dan kota: artikel IDN Times 9 Mei 2026 (bisa sudah berubah, cek ulang sebelum tayang)
+- cerita merek: diterjemahkan dari situs resmi Shuyi
+- halal: hanya dari keterangan foto di artikel, belum ada halaman resmi. **Pastikan dulu sebelum tayang.**
+
+Sengaja tidak dipakai karena belum bisa dipastikan: alamat kantor, nama perusahaan,
+program kemitraan, tanggal Shuyi masuk Indonesia. Tombol "Cari gerai" membuka pencarian
+Google Maps, karena situs resmi Indonesia belum ditemukan.
 `prefers-reduced-motion` mematikan semua gerak besar.
 
 ## Aset sekarang (cadangan)
@@ -31,10 +38,11 @@ Judul pendek seperti "Five cups people come back for." dan "19 years of grass je
 | File | Asal |
 |---|---|
 | `public/assets/brand/cup.webp` | foto gelas Signature dari situs Shuyi, latar dihapus (423×1001) |
-| `public/assets/brand/dish.webp` | mangkuk jelly + kacang merah dari foto yang sama |
-| `public/assets/brand/peony-line.webp` | motif peony emas dari gelas, untuk latar |
-| `public/assets/brand/logo-light.png`, `logo-dark.png` | logo Shuyi |
-| daun cincau | SVG yang dibuat kode (`src/lib/leaves.ts`), tidak perlu file |
+| `public/assets/brand/dish.webp` | mangkuk cincau + kacang merah dari foto yang sama |
+| `public/assets/brand/logo-red.png` | logo Shuyi merah (dibuat dari logo putih) |
+| `public/assets/brand/logo-light.png` | logo Shuyi putih, untuk footer gelap |
+| daun cincau | SVG yang dibuat kode (`src/lib/leaves.ts`) |
+| lanskap tinta | SVG yang dibuat kode (`src/lib/ink.ts`) |
 
 Tanpa aset Dreamina halaman sudah lengkap. Bedanya: gelas tidak bisa berputar 360 penuh
 (foto datar), jadi saat scroll gelas tegak dan memutar 3D kecil saja.
@@ -55,14 +63,15 @@ Nomor prompt mengikuti `docs/konsep/rencana-animasi-dan-prompt-dreamina.md`.
    Hasilnya `001.webp`, `002.webp`, ... (5 detik = 120 frame, sekitar 4 sampai 6 MB total).
 2. Hitung jumlahnya: `ls shuyi/public/assets/frames | wc -l`
 3. Di `config.ts` isi `spinFrames.count` dengan angka itu.
-4. Latar frame:
-   - Kalau latar video gelap polos (#15110C seperti di prompt): `blend: 'lighten'`. Cepat, tanpa olah lagi.
+4. Latar frame (tema sekarang krem, jadi video sebaiknya berlatar putih/krem polos, bukan gelap):
+   - Latar putih atau krem polos: `blend: 'multiply'`. Cepat, tanpa olah lagi. Bayangan ikut terlihat.
    - Lebih bersih: buat latar transparan lalu `blend: 'normal'`:
      ```bash
-     ffmpeg -i shuyi-spin.mp4 -vf "fps=24,scale=1080:-1,colorkey=0x15110C:0.12:0.08,format=yuva420p" \
+     ffmpeg -i shuyi-spin.mp4 -vf "fps=24,scale=1080:-1,colorkey=0xEDE4D3:0.10:0.06,format=yuva420p" \
        -c:v libwebp -quality 80 -lossless 0 shuyi/public/assets/frames/%03d.webp
      ```
-     Kalau tepi gelas ikut hilang, turunkan angka `0.12`.
+     Ganti `0xEDE4D3` dengan warna latar video (putih = `0xFFFFFF`). Kalau tepi gelas yang
+     bening ikut hilang, turunkan angka `0.10`.
 5. Kalau gelas di frame tidak pas dengan foto diam (lebih kecil/geser), atur
    `spinFrames.fit` (`scale` 1.1 = 10% lebih besar, `x`/`y` dalam persen).
 
@@ -107,7 +116,7 @@ Tetes GSAP sudah jatuh tepat ke gelas. Kalau tetap mau video:
 ffmpeg -i daun-loop.mp4 -vf "scale=720:-1" -c:v libvpx-vp9 -b:v 0 -crf 36 -an \
   shuyi/public/assets/video/daun-loop.webm
 ```
-lalu `dripLoopVideo: '/assets/video/daun-loop.webm'`.
+lalu `dripLoopVideo: '/assets/video/daun-loop.webm'` (video berlatar krem, dicampur dengan `multiply`).
 
 ## Deploy (Cloudflare Pages)
 
@@ -117,7 +126,8 @@ Build command `npm run build:shuyi`, output `shuyi/dist`, root directory repo.
 
 - `src/components/HeroShuyi.astro` + `src/scripts/hero.ts`: hero dan semua animasinya
 - `src/components/Hud.astro`, `Sprig.astro`, `src/lib/leaves.ts`: label HUD, daun
+- `src/lib/ink.ts`: lanskap tinta di belakang gelas
 - `src/components/LayersSection.astro`, `MenuSection.astro`, `StorySection.astro`,
-  `HalalFranchise.astro`, `Footer.astro`, `Nav.astro`
+  `HalalGerai.astro`, `Footer.astro`, `Nav.astro`
 - `template/src/components/FrameSequence.astro` + `template/src/scripts/frame-sequence.ts`:
   pemutar frame di canvas, bisa dipakai klien lain

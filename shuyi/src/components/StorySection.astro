@@ -1,17 +1,17 @@
 ---
-/** Brand story + angka dari situs Shuyi. Angka menghitung naik saat terlihat. */
+/** Cerita merek + angka. Angka menghitung naik saat terlihat. */
 import { site } from '../config';
 const stats = [
-  { value: 2007, prefix: '', suffix: '', label: 'Founded on grass jelly' },
-  { value: 5000, prefix: '', suffix: '+', label: 'Global stores by 2026' },
-  { value: 80, prefix: '', suffix: '%+', label: 'Of stores in Southeast Asia, the core of its overseas expansion' },
+  { value: 2007, prefix: '', suffix: '', label: 'Tahun Shuyi mulai dengan cincau' },
+  { value: site.cities.length, prefix: '', suffix: '', label: `Kota di Indonesia: ${site.cities.join(', ')}` },
+  { value: 5000, prefix: '', suffix: '+', label: 'Gerai Shuyi di seluruh dunia pada 2026' },
 ];
 ---
 
 <section id="story" class="story" aria-labelledby="story-title">
-  <p class="eyebrow"><span>04 — Since 2007</span></p>
+  <p class="eyebrow"><span>04 — Tentang kami</span></p>
   <h2 id="story-title" class="story-title" data-story-title>
-    19 years of <em>grass jelly</em>, one cup at a time.
+    19 tahun membuat <em>cincau</em>, satu gelas demi satu gelas.
   </h2>
   <p class="story-text" data-st-fade>{site.story}</p>
   <ul class="stats">
@@ -36,7 +36,7 @@ const stats = [
       const end = Number(el.dataset.count);
       const from = end === 2007 ? 1990 : 0;
       const o = { v: from };
-      gsap.to(o, { v: end, duration: 1.8, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 85%' }, onUpdate: () => { el.textContent = end >= 5000 ? Math.round(o.v).toLocaleString('en') : String(Math.round(o.v)); } });
+      gsap.to(o, { v: end, duration: 1.8, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 85%' }, onUpdate: () => { el.textContent = end >= 5000 ? Math.round(o.v).toLocaleString('id') : String(Math.round(o.v)); } });
       el.textContent = String(from);
     });
   }

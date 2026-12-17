@@ -2,7 +2,7 @@
  * Semua gerak hero Shuyi (lihat docs/konsep/rencana-animasi-dan-prompt-dreamina.md):
  * 1. intro saat halaman dibuka, 2. diam (gelas melayang, daun bergoyang, tetes air),
  * 3. scroll: hero di-pin, gelas berputar (frame Dreamina atau gerak cadangan),
- *    label berganti, latar memudar ke warna susu teh.
+ *    label berganti, panah 360° muncul, latar memudar ke warna susu teh.
  */
 import { gsap, ScrollTrigger, initSmoothScroll, reducedMotion } from '@landing/template/scripts/smooth-scroll';
 import { createFrameSequence, type FrameSequenceOptions } from '@landing/template/scripts/frame-sequence';
@@ -192,7 +192,9 @@ export function initHero(spin: SpinConfig) {
     showSet('a', true);
   } else {
     const tl = gsap.timeline({ defaults: { ease: 'expo.out' }, delay: 0.15 });
-    tl.from(rise, { yPercent: 105, duration: 1.2, stagger: 0.08 })
+    tl.from(q('[data-sun]', root), { scale: 0.86, opacity: 0, duration: 1.6, ease: 'power3.out' }, 0)
+      .from(q('[data-ink]', root), { yPercent: 8, opacity: 0, duration: 1.8, ease: 'power3.out' }, 0)
+      .from(rise, { yPercent: 105, duration: 1.2, stagger: 0.08 }, 0.05)
       .from(cupIntro, { y: 120, rotation: 11, filter: 'blur(6px)', opacity: 0, duration: 1.3 }, 0.1)
       .from(qa('.lf', root), { opacity: 0, y: (i) => (i % 2 ? 40 : -40), duration: 1.4, stagger: 0.06 }, 0.2)
       .from(jelly, { y: 120, opacity: 0, duration: 1.2 }, 0.4)
@@ -215,7 +217,12 @@ export function initHero(spin: SpinConfig) {
 
   /* ---------- scroll: pin + putar ---------- */
   const cupScroll = q('[data-cup-scroll]', root);
-  const peony = q('[data-peony]', root);
+  const sun = q('[data-sun]', root);
+  const inkEl = q('[data-ink]', root);
+  const orbit = q<SVGPathElement>('.orbit-path', root);
+  const orbitLabel = q('[data-orbit-label]', root);
+  gsap.set(orbit, { strokeDasharray: 1, strokeDashoffset: 1 });
+  gsap.set([q('[data-orbit]', root), orbitLabel], { opacity: 0 });
   const bar = q('[data-scroll-bar]', root);
   const count = q('[data-scroll-count]', root);
   let set: 'a' | 'b' = 'a';
@@ -251,11 +258,15 @@ export function initHero(spin: SpinConfig) {
     }
     st.to(qa('.h-type-top [data-rise]', root), { yPercent: -30, opacity: 0.18, duration: 0.45 }, 0)
       .to(q('.h-type-bottom', root), { yPercent: 25, opacity: 0.3, duration: 0.5 }, 0.1)
-      .to(peony, { rotation: 50, scale: 1.15, duration: 1 }, 0)
+      .to(sun, { scale: 1.12, duration: 1 }, 0)
+      .to(inkEl, { yPercent: -6, duration: 1 }, 0)
+      .to([q('[data-orbit]', root), orbitLabel], { opacity: 1, duration: 0.06 }, 0.1)
+      .to(orbit, { strokeDashoffset: 0, duration: 0.32, ease: 'power1.inOut' }, 0.1)
+      .to([q('[data-orbit]', root), orbitLabel], { opacity: 0, duration: 0.1 }, 0.62)
       .to(q('.h-leaves-front', root), { scale: 1.12, opacity: 0.85, duration: 1 }, 0)
       .to(jelly, { yPercent: 60, duration: 0.8 }, 0)
       .to(q('[data-wash]', root), { opacity: 1, duration: 0.25 }, 0.75)
-      .to(qa('.h-huds, .h-lines, .h-meta, .h-vert, .h-leaves, .h-type', root), { opacity: 0, duration: 0.2 }, 0.78)
+      .to(qa('.h-huds, .h-lines, .h-meta, .h-foot, .h-vert, .h-leaves, .h-type, .h-jelly', root), { opacity: 0, duration: 0.2 }, 0.78)
       .to(q('[data-cup-pos]', root), { opacity: 0, scale: 0.92, duration: 0.15 }, 0.85);
     return () => {};
   });

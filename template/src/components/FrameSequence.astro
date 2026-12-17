@@ -10,7 +10,7 @@ interface Props {
   alt: string;
   class?: string;
   /** 'lighten' untuk frame berlatar gelap yang sama dengan latar halaman */
-  blend?: 'normal' | 'lighten' | 'screen';
+  blend?: 'normal' | 'multiply' | 'lighten' | 'screen';
 }
 const { still, alt, class: cls, blend = 'normal' } = Astro.props;
 ---

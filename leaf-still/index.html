@@ -77,6 +77,7 @@ svg{display:block}
 #shop{position:absolute;inset:0;z-index:3;opacity:0;pointer-events:none}
 #shop.live{pointer-events:auto}
 #shopimg{will-change:filter,transform}
+#fd4{z-index:1}
 
 /* ---------- text frame ---------- */
 .frame{position:absolute;left:50%;top:50%;width:calc(1440*var(--u));height:calc(900*var(--u));transform:translate(-50%,-50%)}
@@ -179,7 +180,7 @@ svg{display:block}
   #f4 .shopnow{top:calc(var(--t0) + 30px + 100*var(--m));width:calc(140*var(--m))}
   #f4 .dots{top:calc(100% - 44*var(--m));gap:calc(12*var(--m))}
   #f4 .dots i{width:calc(9*var(--m));height:calc(9*var(--m))}
-  .cards{inset:auto;left:0!important;right:0;top:calc(var(--t0) + 60px + 150*var(--m))!important;display:flex;gap:8px;padding:0 20px 16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+  .cards{inset:auto;left:0!important;right:0;top:calc(var(--t0) + 60px + 150*var(--m))!important;display:flex;gap:8px;padding:0 20px 16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:20px;scrollbar-width:none}
   .cards::-webkit-scrollbar{display:none}
   .card{position:relative;left:auto;top:auto;width:auto;flex:0 0 calc(118*var(--k));scroll-snap-align:start;padding:calc(10*var(--k));border-radius:calc(8*var(--k))}
   .card:first-child{margin-left:auto}
@@ -279,6 +280,7 @@ svg{display:block}
     </div>
     <div id="shop">
       <img class="media" id="shopimg" data-img="shop" data-w="1920" alt="">
+      <div class="fade" id="fd4"></div>
       <div class="frame" id="f4">
         <div class="crumb bz" style="--x:67;--y:112;--d:0s">Home<i></i><span>Shop</span></div>
         <h2 class="big head" style="--y:78"><span class="wd bz" style="--d:0s">FIND</span><br><span class="wd bz" style="--d:.08s">YOUR</span> <span class="wd bz" style="--d:.16s">BOWL</span></h2>
@@ -408,6 +410,7 @@ function layout() {
   if (MOB) {
     wallFade($('#fd1'), R.s1, WALL.s1);
     wallFade($('#fd3'), R.s3, WALL.s3);
+    wallFade($('#fd4'), R.s4, WALL.s4);
   }
   dpr = Math.min(devicePixelRatio || 1, 1.5);
   cf.width = Math.round(W * dpr); cf.height = Math.round(H * dpr);
@@ -597,7 +600,7 @@ function sampleWall(r) {
 }
 
 function tick(now) {
-  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  const dt = Math.min(.25, (now - last) / 1000); last = now;
   if (lenis) lenis.raf(now);
   const y = lenis ? lenis.scroll : (scrollY || root.scrollTop);
   st.sy = y;

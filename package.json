@@ -2,13 +2,20 @@
   "name": "landing-pages",
   "private": true,
   "type": "module",
-  "workspaces": ["template", "red-tile-soda", "shuyi"],
+  "workspaces": [
+    "template",
+    "red-tile-soda",
+    "shuyi"
+  ],
   "scripts": {
     "dev:red-tile-soda": "npm run dev -w red-tile-soda",
     "dev:shuyi": "npm run dev -w shuyi",
     "build": "npm run build --workspaces --if-present",
     "build:red-tile-soda": "npm run build -w red-tile-soda",
-    "build:shuyi": "npm run build -w shuyi"
+    "build:shuyi": "npm run build -w shuyi",
+    "dev:leaf-still": "npx --yes serve leaf-still -l 4330"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  }
 }

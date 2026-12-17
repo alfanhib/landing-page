@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leaf / Still: Stone-ground matcha</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://d8j0ntlcm91z4.cloudfront.net" crossorigin>
+<link rel="preconnect" href="https://images.higgs.ai">
+<!-- FONTS:START -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rammetto+One&display=block">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap">
+<!-- FONTS:END -->
+<style>
+:root{
+  --stage:#FAF6F3; --soft:#EFE6D6; --subject:#98A648; --deep:#3C4732;
+  --ink:#1A2817; --grey:#5E625A; --ground:#CCD5A3; --matchaw:#B4C08A;
+  --sipl:#F6F1E4; --pill:#F3F1EA;
+  --u:max(calc(100vw / 1440), calc(100vh / 900));
+  --n:min(calc(100vw / 1440), calc(100vh / 900));
+  --m:min(calc(100vw / 390), calc(100vh / 844));
+  --E:45vh; --S:55vh;
+  --t0:84px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+a{color:inherit;text-decoration:none}
+button{border:0;background:none;font:inherit;color:inherit;cursor:pointer}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+body{font-family:'DM Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased;background:var(--stage);color:var(--ink);overflow-x:hidden}
+svg{display:block}
+
+/* ---------- nav + chat ---------- */
+.nav{position:fixed;left:0;right:0;top:0;height:calc(80*var(--n));display:flex;align-items:center;padding:0 calc(41*var(--n)) 0 calc(42*var(--n));z-index:50;pointer-events:none}
+.nav>*{pointer-events:auto}
+.logo{font-family:'Outfit',sans-serif;font-weight:500;font-size:max(15px,calc(23.5*var(--n)));letter-spacing:.075em;color:var(--ink)}
+.navr{margin-left:auto;display:flex;align-items:center;gap:calc(28*var(--n))}
+.login{font-weight:500;font-size:max(12px,calc(15*var(--n)))}
+.signin{display:inline-flex;align-items:center;background:var(--ink);color:var(--pill);border-radius:99px;height:max(26px,calc(31*var(--n)));padding:0 max(14px,calc(21*var(--n)));font-size:max(12px,calc(14*var(--n)));font-weight:500}
+.ico{width:max(22px,calc(26*var(--n)));height:max(22px,calc(26*var(--n)));display:inline-flex}
+.ico svg{width:100%;height:100%;fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.chat{position:fixed;right:max(16px,calc(28*var(--n)));bottom:max(16px,calc(35*var(--n)));width:max(44px,calc(51*var(--n)));height:max(44px,calc(51*var(--n)));border-radius:50%;background:var(--ink);box-shadow:0 6px 18px rgba(26,40,23,.18);z-index:50;display:flex;align-items:center;justify-content:center}
+.chat svg{width:44%;height:44%;fill:none;stroke:var(--pill);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- film + sections ---------- */
+#film{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0}
+#film.on{opacity:1}
+#cf{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fade{position:absolute;left:0;right:0;top:0;display:none;pointer-events:none}
+.sec{position:relative;z-index:1}
+#s1{height:calc(100vh + var(--E))}
+#s2{height:100vh;overflow:hidden}
+#s3{height:calc(100vh + var(--S))}
+.stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden}
+.media{position:absolute;display:block;object-fit:fill;max-width:none}
+#still1{z-index:1}
+#loop1{z-index:2;transition:opacity .25s linear}
+#fd1{z-index:3}
+#word{position:absolute;z-index:4;pointer-events:none;opacity:0;will-change:transform,opacity}
+#word .wl{position:absolute;left:0;width:100%;text-align:center;line-height:1;font-family:'Rammetto One',serif;letter-spacing:-.01em;white-space:nowrap}
+#word .w1{-webkit-mask-image:linear-gradient(90deg,#000 0 38.7%,transparent 39.9% 60.1%,#000 61.3%);mask-image:linear-gradient(90deg,#000 0 38.7%,transparent 39.9% 60.1%,#000 61.3%)}
+#word .w1 em{font-style:normal;color:var(--subject)}
+#word .w1 span{color:var(--deep)}
+#word .w2{color:var(--ground);-webkit-mask-image:linear-gradient(90deg,#000 0 35.6%,transparent 36.8% 63.2%,#000 64.4%);mask-image:linear-gradient(90deg,#000 0 35.6%,transparent 36.8% 63.2%,#000 64.4%)}
+#hero-text{position:absolute;left:0;top:0;width:100%;height:100vh;z-index:6;pointer-events:none}
+#hero-text a{pointer-events:auto}
+#still2{opacity:0;z-index:0;transition:opacity .3s}
+#f2{z-index:4}
+#sipwrap{position:absolute;inset:0;z-index:1}
+#still3{z-index:0;opacity:0}
+#loop3{z-index:1;opacity:0}
+#fd3{z-index:2;opacity:0}
+#f3{z-index:3}
+#shop{position:absolute;inset:0;z-index:3;opacity:0;pointer-events:none}
+#shop.live{pointer-events:auto}
+#shopimg{will-change:filter,transform}
+
+/* ---------- text frame ---------- */
+.frame{position:absolute;left:50%;top:50%;width:calc(1440*var(--u));height:calc(900*var(--u));transform:translate(-50%,-50%)}
+.frame>*{position:absolute;left:calc(var(--x)*var(--u));top:calc(var(--y)*var(--u))}
+#f4{--u:var(--n)}
+.big{font-family:'Rammetto One',serif;font-weight:400;line-height:.86;letter-spacing:-.01em;white-space:nowrap;transform-origin:left top}
+.crumb{display:flex;align-items:center;gap:calc(13*var(--u));font-weight:500;font-size:calc(15*var(--u));color:var(--ink)}
+.crumb i{display:block;width:calc(7*var(--u));height:calc(7*var(--u));border-right:1.4px solid currentColor;border-top:1.4px solid currentColor;transform:rotate(45deg);opacity:.8}
+.crumb span{color:var(--grey);font-weight:400}
+.copy{font-size:calc(15*var(--u));line-height:1.6;color:var(--grey);width:calc(240*var(--u))}
+.cta{display:flex;align-items:center;gap:calc(20*var(--u))}
+.pill{display:inline-flex;align-items:center;justify-content:center;background:var(--ink);color:var(--pill);height:calc(50*var(--u));padding:0 calc(35*var(--u));font-size:calc(15*var(--u));font-weight:500;border-radius:99px;white-space:nowrap}
+.circ{width:calc(49*var(--u));height:calc(49*var(--u));border-radius:50%;border:1.4px solid var(--ink);display:inline-flex;align-items:center;justify-content:center}
+.circ svg{width:42%;height:42%;fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.slide{display:flex;align-items:center;gap:calc(38*var(--u))}
+.slide svg{width:calc(24*var(--u));height:calc(24*var(--u));fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.slide b{position:relative;display:block;width:calc(92*var(--u));height:1px;background:linear-gradient(90deg,var(--ink) 0 48%,rgba(26,40,23,.35) 48%)}
+.slide b::after{content:"";position:absolute;left:0;top:-.5px;width:48%;height:2px;background:var(--ink)}
+
+/* hero */
+.calm{font-size:calc(150*var(--u));transform:scaleX(.86);color:var(--subject)}
+.mill{font-size:calc(150*var(--u));transform:scaleX(.8);color:var(--ink)}
+/* pour */
+.matcha{font-size:calc(205*var(--u));transform:scaleX(.82);color:var(--matchaw);mix-blend-mode:multiply}
+.pourw{font-size:calc(130*var(--u));transform:scaleX(.86);color:var(--ink)}
+.arrow{width:calc(150*var(--u));height:calc(40*var(--u))}
+#f2 .copy{width:calc(260*var(--u))}
+/* sip */
+.sip1,.sip2{font-size:calc(158*var(--u));transform:scaleX(.9)}
+.sip1{color:var(--ink)} .sip2{color:var(--sipl)}
+
+/* entrance */
+.rv{opacity:0;translate:0 calc(26*var(--u))}
+.go .rv{opacity:1;translate:none;transition:opacity .9s cubic-bezier(.22,.61,.36,1),translate .9s cubic-bezier(.22,.61,.36,1)}
+.settled .rv{transition:none}
+
+/* ---------- shop ---------- */
+.head{left:50%!important;font-size:calc(80*var(--u));line-height:.9;text-align:center;color:var(--ink);transform:translateX(-50%) scaleX(.84);transform-origin:center top}
+.wd{display:inline-block}
+.swoosh{width:calc(560*var(--u));height:calc(230*var(--u));overflow:visible}
+.swoosh .ln{fill:none;stroke:var(--ink);stroke-width:1.3;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .25s ease-in}
+.swoosh .st{fill:var(--ink);transform-box:fill-box;transform-origin:center;transform:scale(0);transition:transform .2s ease-in}
+.in .swoosh .ln{stroke-dashoffset:0;transition:stroke-dashoffset .6s cubic-bezier(.3,.6,.3,1) .4s}
+.in .swoosh .st{transform:scale(1);transition:transform .45s cubic-bezier(.34,1.56,.64,1) var(--d)}
+.shopnow{left:50%!important;transform:translateX(-50%);width:calc(160*var(--u))}
+.cards{position:absolute;inset:0;left:0!important;top:0!important}
+.card{position:absolute;left:calc(var(--x)*var(--u));top:calc(var(--y)*var(--u));width:calc(244*var(--u));background:rgba(250,246,240,.86);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:calc(10*var(--u));padding:calc(22*var(--u)) calc(23*var(--u));box-shadow:0 10px 30px rgba(60,71,50,.08)}
+.card .ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:calc(12*var(--u))}
+.card h4{font-weight:500;font-size:calc(18*var(--u));letter-spacing:.05em}
+.card .ch svg{width:calc(21*var(--u));height:calc(21*var(--u));fill:none;stroke:var(--grey);stroke-width:1.5;stroke-linejoin:round}
+.tin{height:calc(132*var(--u));border-radius:calc(6*var(--u));background:#F4EEE6;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.tin i{display:block;height:118%;aspect-ratio:1;margin-top:-4%;background-image:var(--tins);background-size:200% 200%;background-repeat:no-repeat}
+.card h5{font-weight:500;font-size:calc(17*var(--u));margin-top:calc(14*var(--u))}
+.card p{font-size:calc(11.5*var(--u));color:var(--grey);margin-top:calc(4*var(--u))}
+.btns{display:flex;gap:calc(10*var(--u));margin-top:calc(18*var(--u))}
+.btns button{height:calc(33*var(--u));padding:0 calc(20*var(--u));font-size:calc(11.5*var(--u));font-weight:500;border-radius:99px;border:1px solid var(--ink);white-space:nowrap}
+.btns .b1{background:var(--ink);color:var(--pill)}
+.dots{left:50%!important;transform:translateX(-50%);display:flex;gap:calc(19*var(--u))}
+.dots i{display:block;width:calc(11*var(--u));height:calc(11*var(--u));border-radius:50%;border:1.3px solid var(--ink)}
+.dots i:first-child{background:var(--ink)}
+.bz{opacity:0;filter:blur(12px);translate:0 calc(10*var(--u));scale:.985;transition:opacity .3s ease-in,filter .3s ease-in,translate .3s ease-in,scale .3s ease-in}
+.in .bz{opacity:1;filter:blur(0);translate:none;scale:none;transition:opacity .45s cubic-bezier(.22,.61,.36,1) var(--d,0s),filter .45s cubic-bezier(.22,.61,.36,1) var(--d,0s),translate .55s cubic-bezier(.22,.61,.36,1) var(--d,0s),scale .55s cubic-bezier(.22,.61,.36,1) var(--d,0s)}
+
+/* ---------- phones + portrait ---------- */
+@media (max-width:820px),(max-aspect-ratio:1/1){
+  .nav{height:64px;padding:0 16px 0 18px}
+  .logo{font-size:16px}
+  .login{display:none}
+  .navr{gap:14px}
+  .fade{display:block}
+  .frame{left:0;top:0;width:100%;height:100%;transform:none}
+  .frame>*{left:calc(20*var(--m));top:var(--t0)}
+  .slide{display:none}
+  .crumb{font-size:calc(12*var(--m));gap:calc(9*var(--m))}
+  .crumb i{width:calc(5*var(--m));height:calc(5*var(--m))}
+  .copy{font-size:calc(13*var(--m));width:calc(300*var(--m));line-height:1.55}
+  .pill{height:calc(44*var(--m));padding:0 calc(26*var(--m));font-size:calc(13.5*var(--m))}
+  .circ{width:calc(44*var(--m));height:calc(44*var(--m))}
+  .cta{gap:calc(12*var(--m))}
+  .rv{translate:0 26px}
+  /* hero */
+  #f1 .calm{left:calc(18*var(--m));top:calc(var(--t0) + 26px);font-size:calc(72*var(--m))}
+  #f1 .mill{left:calc(18*var(--m));top:calc(var(--t0) + 26px + 66*var(--m));font-size:calc(72*var(--m))}
+  #f1 .copy{top:calc(var(--t0) + 40px + 132*var(--m))}
+  #f1 .cta{top:calc(var(--t0) + 52px + 212*var(--m))}
+  /* pour */
+  #f2 .pourw{top:calc(var(--t0) + 26px);font-size:calc(64*var(--m))}
+  #f2 .matcha{top:calc(var(--t0) + 26px + 52*var(--m));font-size:calc(94*var(--m))}
+  #f2 .arrow{left:calc(250*var(--m));top:calc(var(--t0) + 26px + 26*var(--m));width:calc(90*var(--m));height:calc(24*var(--m))}
+  #f2 .copy{top:calc(var(--t0) + 26px + 140*var(--m));width:calc(220*var(--m))}
+  #f2 .cta{top:calc(var(--t0) + 26px + 208*var(--m))}
+  /* sip */
+  #f3 .sip1{top:calc(var(--t0) + 26px);font-size:calc(96*var(--m))}
+  #f3 .sip2{top:calc(100% - 150*var(--m));font-size:calc(96*var(--m))}
+  /* shop */
+  #shop{background:#F1E7DD}
+  #f4{--k:calc(min((100vw - 64px) / 4, 190px) / 118)}
+  #f4 .head{top:calc(var(--t0) + 30px);font-size:calc(46*var(--m));transform:translateX(-50%) scaleX(.9)}
+  #f4 .swoosh{left:calc(50% - 130*var(--m));top:calc(var(--t0) + 6px);width:calc(300*var(--m));height:calc(124*var(--m))}
+  #f4 .shopnow{top:calc(var(--t0) + 30px + 100*var(--m));width:calc(140*var(--m))}
+  #f4 .dots{top:calc(100% - 44*var(--m));gap:calc(12*var(--m))}
+  #f4 .dots i{width:calc(9*var(--m));height:calc(9*var(--m))}
+  .cards{inset:auto;left:0!important;right:0;top:calc(var(--t0) + 60px + 150*var(--m))!important;display:flex;gap:8px;padding:0 20px 16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+  .cards::-webkit-scrollbar{display:none}
+  .card{position:relative;left:auto;top:auto;width:auto;flex:0 0 calc(118*var(--k));scroll-snap-align:start;padding:calc(10*var(--k));border-radius:calc(8*var(--k))}
+  .card:first-child{margin-left:auto}
+  .card:last-child{margin-right:auto}
+  .card .ch{margin-bottom:calc(7*var(--k))}
+  .card h4{font-size:calc(10.5*var(--k))}
+  .card .ch svg{width:calc(13*var(--k));height:calc(13*var(--k))}
+  .tin{height:calc(70*var(--k));border-radius:calc(5*var(--k))}
+  .card h5{font-size:calc(10.6*var(--k));margin-top:calc(8*var(--k));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card p{font-size:calc(8.6*var(--k));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:calc(2*var(--k))}
+  .btns{flex-direction:column;gap:calc(5*var(--k));margin-top:calc(9*var(--k))}
+  .btns button{height:calc(26*var(--k));font-size:calc(10*var(--k));padding:0}
+}
+@media (max-width:600px){
+  #f4{--k:calc(40vw / 118)}
+}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion:reduce){
+  .rv,.go .rv{opacity:1;translate:none;transition:none}
+  .bz,.in .bz,.swoosh .ln,.in .swoosh .ln,.swoosh .st,.in .swoosh .st{transition:none}
+  #loop1,#loop3{display:none}
+}
+</style>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+</head>
+<body>
+
+<header class="nav">
+  <a class="logo" href="#s1">LEAF / STILL</a>
+  <nav class="navr">
+    <a class="login" href="#">Log in</a>
+    <a class="signin" href="#">Sign in</a>
+    <a class="ico" href="#" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg></a>
+    <a class="ico" href="#" aria-label="Bag"><svg viewBox="0 0 24 24"><path d="M5.5 9h13l-1.2 11h-10.6z"/><path d="M8.7 9V7.2a3.3 3.3 0 0 1 6.6 0V9"/><path d="M6 13.2h12"/></svg></a>
+    <a class="ico" href="#" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M3 6.5h18M3 12h18M3 17.5h18"/></svg></a>
+  </nav>
+</header>
+
+<div id="film"><canvas id="cf"></canvas><div class="fade" id="fdf"></div></div>
+
+<!-- Beat 1: Grind -->
+<section class="sec" id="s1">
+  <div class="stage">
+    <img class="media" id="still1" data-img="hero" data-w="1920" alt="">
+    <video class="media" id="loop1" data-vid="heroLoop" muted loop playsinline autoplay preload="auto" crossorigin="anonymous"></video>
+    <div class="fade" id="fd1"></div>
+    <div id="word" aria-hidden="true">
+      <div class="wl w1"><em>S</em><span>tone</span></div>
+      <div class="wl w2">ground</div>
+    </div>
+  </div>
+  <div id="hero-text">
+    <div class="frame" id="f1">
+      <div class="crumb rv" style="--x:93;--y:296">Home<i></i><span>Mill</span></div>
+      <h1 class="big calm rv" style="--x:90;--y:334">CALM</h1>
+      <div class="big mill rv" style="--x:1020;--y:334" aria-hidden="true">MILL</div>
+      <p class="copy rv" style="--x:93;--y:512">Traditional tools. Modern rituals.<br>The purest matcha, made from<br>simple ingredients and a slower<br>kind of time.</p>
+      <div class="cta rv" style="--x:93;--y:640">
+        <a class="pill" href="#s3">Shop now</a>
+        <a class="circ" href="#s2" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <div class="slide rv" style="--x:1168;--y:552"><svg viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg><b></b></div>
+    </div>
+  </div>
+</section>
+
+<!-- Beat 2: Pour -->
+<section class="sec" id="s2">
+  <img class="media" id="still2" data-img="pour" data-w="1920" alt="">
+  <div class="frame" id="f2">
+    <div class="crumb" style="--x:97;--y:150">Home<i></i><span>Pour</span></div>
+    <div class="big matcha" style="--x:94;--y:288">Matcha</div>
+    <h2 class="big pourw" style="--x:96;--y:186">POUR</h2>
+    <svg class="arrow" style="--x:492;--y:232" viewBox="0 0 150 40"><path d="M2 28 C40 25 90 22 135 18" fill="none" stroke="#1A2817" stroke-width="2" stroke-linecap="round"/><path d="M118 6 L138 18 L121 31 Z" fill="#1A2817"/></svg>
+    <p class="copy" style="--x:97;--y:522">Hot water. Fine powder.<br>A moment of green<br>in your day.</p>
+    <div class="cta" style="--x:97;--y:624">
+      <a class="pill" href="#s3">Shop now</a>
+      <a class="circ" href="#s3" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+    <div class="slide" style="--x:1168;--y:468"><svg viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg><b></b></div>
+  </div>
+</section>
+
+<!-- Beat 3 + 4: Sip -> Shop -->
+<section class="sec" id="s3">
+  <div class="stage">
+    <div id="sipwrap">
+      <img class="media" id="still3" data-img="sip" data-w="1920" alt="">
+      <video class="media" id="loop3" data-vid="sipLoop" muted loop playsinline preload="auto" crossorigin="anonymous"></video>
+      <div class="fade" id="fd3"></div>
+      <div class="frame" id="f3">
+        <div class="crumb" style="--x:97;--y:228">Home<i></i><span>Sip</span></div>
+        <h2 class="big sip1" style="--x:98;--y:262">SIP</h2>
+        <div class="big sip2" style="--x:98;--y:500" aria-hidden="true">SIP</div>
+      </div>
+    </div>
+    <div id="shop">
+      <img class="media" id="shopimg" data-img="shop" data-w="1920" alt="">
+      <div class="frame" id="f4">
+        <div class="crumb bz" style="--x:67;--y:112;--d:0s">Home<i></i><span>Shop</span></div>
+        <h2 class="big head" style="--y:78"><span class="wd bz" style="--d:0s">FIND</span><br><span class="wd bz" style="--d:.08s">YOUR</span> <span class="wd bz" style="--d:.16s">BOWL</span></h2>
+        <svg class="swoosh" style="--x:500;--y:80" viewBox="0 0 560 230" aria-hidden="true">
+          <path class="ln" pathLength="1" d="M330 36 C400 0 470 20 440 58 C400 104 300 92 250 128 C200 164 120 170 70 192"/>
+          <path class="st" style="--d:.55s" d="M378 30 l3 -9 l3 9 l9 3 l-9 3 l-3 9 l-3 -9 l-9 -3z"/>
+          <path class="st" style="--d:.75s" d="M72 182 l3 -10 l3 10 l10 3 l-10 3 l-3 10 l-3 -10 l-10 -3z"/>
+          <path class="st" style="--d:.6s" d="M532 88 l5 -22 l5 22 l20 5 l-20 5 l-5 22 l-5 -22 l-20 -5z"/>
+          <ellipse class="st" style="--d:.5s" cx="372" cy="66" rx="4.5" ry="6" transform="rotate(20 372 66)"/>
+        </svg>
+        <a class="pill shopnow bz" style="--y:282;--d:.12s" href="#s3">Shop now</a>
+        <div class="cards">
+          <article class="card bz" style="--x:46;--y:392;--d:.08s">
+            <div class="ch"><h4>ORIGIN</h4><svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10a4.2 4.2 0 0 1 7.5-2.6A4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg></div>
+            <div class="tin"><i style="background-position:0 0"></i></div>
+            <h5>Ceremonial Grade</h5><p>Single Origin · Japan</p>
+            <div class="btns"><button class="b1">Add to bag</button><button class="b2">Quick view</button></div>
+          </article>
+          <article class="card bz" style="--x:300;--y:462;--d:.16s">
+            <div class="ch"><h4>GRADE</h4><svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10a4.2 4.2 0 0 1 7.5-2.6A4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg></div>
+            <div class="tin"><i style="background-position:100% 0"></i></div>
+            <h5>Premium Grade</h5><p>First Harvest · Japan</p>
+            <div class="btns"><button class="b1">Add to bag</button><button class="b2">Quick view</button></div>
+          </article>
+          <article class="card bz" style="--x:898;--y:446;--d:.16s">
+            <div class="ch"><h4>FLAVOR</h4><svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10a4.2 4.2 0 0 1 7.5-2.6A4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg></div>
+            <div class="tin"><i style="background-position:0 100%"></i></div>
+            <h5>Vanilla Mist</h5><p>Ceremonial Blend</p>
+            <div class="btns"><button class="b1">Add to bag</button><button class="b2">Quick view</button></div>
+          </article>
+          <article class="card bz" style="--x:1150;--y:384;--d:.08s">
+            <div class="ch"><h4>BLEND</h4><svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10a4.2 4.2 0 0 1 7.5-2.6A4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg></div>
+            <div class="tin"><i style="background-position:100% 100%"></i></div>
+            <h5>Gold Reserve</h5><p>Stone Ground · Uji</p>
+            <div class="btns"><button class="b1">Add to bag</button><button class="b2">Quick view</button></div>
+          </article>
+        </div>
+        <div class="dots bz" style="--y:842;--d:.16s"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<a class="chat" href="#" aria-label="Chat"><svg viewBox="0 0 24 24"><path d="M5 5.5h14v10H9.5L5 19z"/><path d="M9 11.5c1.8 1.2 4.2 1.2 6 0"/></svg></a>
+
+<script>
+(() => {
+'use strict';
+/* ---------------- assets ---------------- */
+const CDN = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/';
+const FILES = {
+  heroLoop: 'hf_20261213_161615_7c61dd58-a5be-4133-97a6-c62824b9c5ab.mp4',
+  film:     'hf_20261214_021608_416de1ca-618e-4b4f-9c7c-067d1033ba79.mp4',
+  sipLoop:  'hf_20261213_161621_ac940ab6-5e58-4e15-8f3a-d0000deb3a56.mp4',
+  hero:     'hf_20261213_155323_51b5da59-417e-439d-9191-6817b803fdd5.png',
+  pour:     'hf_20261213_155325_8f59ddd3-ca5c-4b3f-8c20-e8ae7991133a.png',
+  sip:      'hf_20261213_155329_89d3cd8e-9923-48aa-8d14-77b2bd3c8361.png',
+  shop:     'hf_20261213_155333_8e7c4911-c297-4d2f-84e9-18c94c600f50.png',
+  tins:     'hf_20261213_155336_4d9372ef-2982-4e23-a70e-333128673a6f.png'
+};
+const img = (k, w) => 'https://images.higgs.ai/?default=1&output=webp&url=' + encodeURIComponent(CDN + FILES[k]) + '&w=' + w + '&q=85';
+const $ = s => document.querySelector(s);
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+document.querySelectorAll('img[data-img]').forEach(el => { el.src = img(el.dataset.img, el.dataset.w); });
+document.documentElement.style.setProperty('--tins', 'url("' + img('tins', 1024) + '")');
+const loop1 = $('#loop1'), loop3 = $('#loop3');
+if (!RM) {
+  loop1.src = CDN + FILES.heroLoop;
+  loop3.src = CDN + FILES.sipLoop;
+  loop1.play().catch(() => {});
+} else {
+  loop1.removeAttribute('autoplay');
+}
+
+/* ---------------- helpers ---------------- */
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const seg = (v, a, b) => clamp((v - a) / (b - a));
+const lerp = (a, b, t) => a + (b - a) * t;
+const eio = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const eoc = t => 1 - Math.pow(1 - t, 3);
+
+/* ---------------- layout ---------------- */
+let W = innerWidth, H = innerHeight, MOB = false, E = 0, S = 0, R = {};
+const FOCUS = { s1: .5, s2: .64, s3: .5, s4: .5 };
+const WALL = { s1: '#ECE1D5', s3: '#E2D2BF', s4: '#F1E7DD' };
+function rect(key) {
+  let x, y, w, h;
+  if (!MOB) {
+    let s = Math.max(W / 1920, H / 1080);
+    if (key === 's4') s *= 1.12;
+    w = 1920 * s; h = 1080 * s;
+    x = clamp(W * .5 - w / 2, W - w, 0); y = (H - h) / 2;
+  } else {
+    h = Math.max(H * .58, W * 1.2 * 9 / 16); w = h * 16 / 9;
+    y = H - h; x = clamp(W * .5 - FOCUS[key] * w, W - w, 0);
+  }
+  return { x: x - w * .014, y: y - h * .014, w: w * 1.028, h: h * 1.028 };
+}
+const place = (el, r) => { const s = el.style; s.left = r.x + 'px'; s.top = r.y + 'px'; s.width = r.w + 'px'; s.height = r.h + 'px'; };
+function wallFade(el, r, col) {
+  // wall colour from the top down to the clip edge, then a 30% fade into the clip
+  const edge = Math.max(0, r.y - 2), fadeH = r.h * .3;
+  el.style.height = (edge + fadeH) + 'px';
+  el.style.background = 'linear-gradient(' + col + ' 0 ' + edge + 'px, ' + transparentOf(col) + ' 100%)';
+}
+function transparentOf(c) {
+  if (c[0] === '#') { const n = parseInt(c.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',0)'; }
+  return c.replace('rgb(', 'rgba(').replace(')', ',0)');
+}
+const cf = $('#cf'), cx = cf.getContext('2d', { willReadFrequently: true });
+let dpr = 1, needDraw = true;
+function layout() {
+  W = innerWidth; H = innerHeight;
+  MOB = W <= 820 || W / H < 1;
+  E = H * .45; S = H * .55;
+  R = { s1: rect('s1'), s2: rect('s2'), s3: rect('s3'), s4: rect('s4') };
+  R.f = R.s1;
+  place($('#still1'), R.s1); place(loop1, R.s1);
+  place($('#still2'), R.s2);
+  place($('#still3'), R.s3); place(loop3, R.s3);
+  place($('#shopimg'), R.s4);
+  const wd = $('#word'); place(wd, R.s1);
+  const w1 = wd.querySelector('.w1'), w2 = wd.querySelector('.w2');
+  w1.style.fontSize = R.s1.w * .162 + 'px'; w1.style.top = R.s1.h * .30 + 'px';
+  w2.style.fontSize = R.s1.w * .132 + 'px'; w2.style.top = R.s1.h * .515 + 'px';
+  if (MOB) {
+    wallFade($('#fd1'), R.s1, WALL.s1);
+    wallFade($('#fd3'), R.s3, WALL.s3);
+  }
+  dpr = Math.min(devicePixelRatio || 1, 1.5);
+  cf.width = Math.round(W * dpr); cf.height = Math.round(H * dpr);
+  needDraw = true;
+}
+layout();
+addEventListener('resize', layout);
+
+/* ---------------- film frame cache (WebCodecs) ---------------- */
+const FA = 50, FB = 104, FP = 178;
+const frames = [];       // Blobs by frame index
+let nFrames = 0, filmDone = false, filmFailed = false, maxIdx = 249;
+const bmps = new Map();  // LRU of ImageBitmaps
+const pendingBmp = new Set();
+function wantBmp(k) {
+  if (bmps.has(k) || pendingBmp.has(k) || !frames[k]) return;
+  pendingBmp.add(k);
+  createImageBitmap(frames[k]).then(b => {
+    pendingBmp.delete(k); bmps.set(k, b);
+    while (bmps.size > 40) { const [ok, ob] = bmps.entries().next().value; bmps.delete(ok); ob.close && ob.close(); }
+    needDraw = true;
+  }).catch(() => pendingBmp.delete(k));
+}
+function frame(i, dir) {
+  for (let s = 1; s <= 6; s++) wantBmp(i + s * (dir || 1));
+  let blobAt = -1;
+  for (let k = i; k >= Math.max(0, i - 30); k--) {
+    if (bmps.has(k)) {
+      const b = bmps.get(k); bmps.delete(k); bmps.set(k, b); // refresh LRU
+      if (k !== i && blobAt >= 0) wantBmp(blobAt);
+      return { b, k };
+    }
+    if (frames[k] && blobAt < 0) blobAt = k;
+  }
+  if (blobAt >= 0) wantBmp(blobAt);
+  return null;
+}
+const workerSrc = `
+importScripts('https://unpkg.com/mp4box@0.5.2/dist/mp4box.all.min.js');
+self.onmessage = async (e) => {
+  try {
+    const res = await fetch(e.data.url, { mode: 'cors' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const buf = await res.arrayBuffer();
+    buf.fileStart = 0;
+    const file = MP4Box.createFile();
+    const jobs = [];
+    let decoder, fps = e.data.fps;
+    const ready = new Promise((resolve, reject) => {
+      file.onError = reject;
+      file.onReady = (info) => {
+        const track = info.videoTracks[0];
+        const trak = file.getTrackById(track.id);
+        let description;
+        for (const entry of trak.mdia.minf.stbl.stsd.entries) {
+          const box = entry.avcC || entry.hvcC || entry.vpcC || entry.av1C;
+          if (box) {
+            const ds = new DataStream(undefined, 0, DataStream.BIG_ENDIAN);
+            box.write(ds);
+            description = new Uint8Array(ds.buffer, 8);
+            break;
+          }
+        }
+        decoder = new VideoDecoder({
+          output: (vf) => {
+            const c = new OffscreenCanvas(1600, 900);
+            c.getContext('2d').drawImage(vf, 0, 0, 1600, 900);
+            const i = Math.round(vf.timestamp / 1e6 * fps);
+            vf.close();
+            jobs.push(c.convertToBlob({ type: 'image/jpeg', quality: .88 }).then((blob) => self.postMessage({ i, blob })));
+          },
+          error: (err) => self.postMessage({ error: String(err) })
+        });
+        decoder.configure({ codec: track.codec, codedWidth: track.video.width, codedHeight: track.video.height, description });
+        file.onSamples = (id, user, samples) => {
+          for (const s of samples) {
+            decoder.decode(new EncodedVideoChunk({
+              type: s.is_sync ? 'key' : 'delta',
+              timestamp: 1e6 * s.cts / s.timescale,
+              duration: 1e6 * s.duration / s.timescale,
+              data: s.data
+            }));
+          }
+        };
+        file.setExtractionOptions(track.id, null, { nbSamples: 100000 });
+        file.start();
+        resolve();
+      };
+    });
+    file.appendBuffer(buf);
+    file.flush();
+    await ready;
+    await decoder.flush();
+    await Promise.all(jobs);
+    self.postMessage({ done: true });
+  } catch (err) {
+    self.postMessage({ error: String(err && err.message || err) });
+  }
+};`;
+const canFilm = !RM && 'VideoDecoder' in window && 'OffscreenCanvas' in window && 'Worker' in window;
+if (canFilm) {
+  try {
+    const wk = new Worker(URL.createObjectURL(new Blob([workerSrc], { type: 'text/javascript' })));
+    wk.onmessage = (e) => {
+      const d = e.data;
+      if (d.error) { console.warn('[leaf/still] film decode failed:', d.error); filmFailed = true; return; }
+      if (d.done) {
+        filmDone = true;
+        maxIdx = frames.length - 1;
+        console.log('[leaf/still] frame cache complete: ' + nFrames + ' frames');
+        needDraw = true; return;
+      }
+      if (!frames[d.i]) nFrames++;
+      frames[d.i] = d.blob;
+      needDraw = true;
+    };
+    wk.onerror = (e) => { console.warn('[leaf/still] worker error', e.message); filmFailed = true; };
+    wk.postMessage({ url: CDN + FILES.film, fps: 25 });
+  } catch (err) { filmFailed = true; }
+} else {
+  filmFailed = true;
+}
+
+/* ---------------- scrolling ---------------- */
+let lenis = null;
+if (!RM && window.Lenis) {
+  lenis = new Lenis({ duration: 1.25, easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true, autoRaf: false });
+  window.__lenis = lenis;
+}
+document.querySelectorAll('a[href^="#s"]').forEach(a => a.addEventListener('click', ev => {
+  const t = document.querySelector(a.getAttribute('href'));
+  if (!t) return;
+  ev.preventDefault();
+  if (lenis) lenis.scrollTo(t, { duration: 1.6 });
+  else t.scrollIntoView();
+}));
+document.querySelectorAll('a[href="#"]').forEach(a => a.addEventListener('click', ev => ev.preventDefault()));
+
+/* ---------------- entrance ---------------- */
+const root = document.documentElement;
+let goAt = 0;
+function go() {
+  if (root.classList.contains('go')) return;
+  document.querySelectorAll('#f1 .rv').forEach((el, i) => { el.style.transitionDelay = (.15 + i * .08) + 's'; });
+  root.classList.add('go');
+  goAt = performance.now();
+  setTimeout(() => { root.classList.add('settled'); document.querySelectorAll('#f1 .rv').forEach(el => { el.style.transitionDelay = ''; }); }, 2300);
+}
+addEventListener('load', () => requestAnimationFrame(() => requestAnimationFrame(go)));
+setTimeout(go, 2500);
+
+/* ---------------- main loop ---------------- */
+const el = {
+  still1: $('#still1'), fd1: $('#fd1'), word: $('#word'), still2: $('#still2'),
+  film: $('#film'), fdf: $('#fdf'), s3: $('#s3'),
+  sipwrap: $('#sipwrap'), still3: $('#still3'), fd3: $('#fd3'), f3: $('#f3'),
+  shop: $('#shop'), shopimg: $('#shopimg')
+};
+const blurKids = [...document.querySelectorAll('#f1 > *, #f2 > *, #f3 > *')];
+let tPour = 0, last = performance.now(), drawnIdx = -1, lastF = 0, shopIn = false;
+let wasIdle = null, wasDocked = null, filmOn = null, wasLoop3 = false, sipShown = null;
+const st = { sy: 0, dF: 0 };
+
+function drawFilm(i, dir) {
+  const got = frame(i, dir);
+  if (!got) return false;
+  const r = R.f;
+  cx.clearRect(0, 0, cf.width, cf.height);
+  cx.drawImage(got.b, r.x * dpr, r.y * dpr, r.w * dpr, r.h * dpr);
+  if (MOB) sampleWall(r);
+  drawnIdx = got.k === i ? i : -1; // keep trying until the exact frame is ready
+  return true;
+}
+function sampleWall(r) {
+  const yy = Math.round((r.y + r.h * .07) * dpr);
+  if (yy < 0 || yy >= cf.height - 2) return;
+  const w = cf.width, band = Math.max(2, Math.round(w * .1));
+  let R0 = 0, G0 = 0, B0 = 0, n = 0;
+  for (const x0 of [0, w - band]) {
+    const d = cx.getImageData(x0, yy, band, 2).data;
+    for (let p = 0; p < d.length; p += 8) { R0 += d[p]; G0 += d[p + 1]; B0 += d[p + 2]; n++; }
+  }
+  if (!n) return;
+  const col = 'rgb(' + Math.round(R0 / n) + ',' + Math.round(G0 / n) + ',' + Math.round(B0 / n) + ')';
+  el.film.style.background = col;
+  wallFade(el.fdf, r, col);
+}
+
+function tick(now) {
+  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  if (lenis) lenis.raf(now);
+  const y = lenis ? lenis.scroll : (scrollY || root.scrollTop);
+  st.sy = y;
+
+  const live = !filmFailed && nFrames > FB + 10;
+  const LAST = filmDone ? maxIdx : 249;
+  const p1 = clamp(y / E);
+  const s2Top = H + E - y, arrive = clamp(1 - s2Top / H);
+  const s3Top = 2 * H + E - y, q = clamp(1 - s3Top / H), p3 = clamp(-s3Top / S);
+
+  if (arrive > .985) tPour = Math.min(1, tPour + dt / 2.4);
+  else tPour = Math.max(0, tPour - dt / .9);
+  const fPour = (arrive < .985 && tPour === 0) ? lerp(FA, FB, eio(arrive)) : FB + tPour * (FP - FB);
+  const dF = arrive <= 0 ? p1 * FA : q > 0 ? lerp(fPour, LAST, eio(q)) : fPour;
+  st.dF = dF;
+
+  const idle = p1 < .004 || !live;
+  const docked3 = live && q > .995 && nFrames > 245;
+
+  // hero still + loop
+  if (idle !== wasIdle) {
+    wasIdle = idle;
+    const o = idle ? '1' : '0';
+    el.still1.style.opacity = o; loop1.style.opacity = o; el.fd1.style.opacity = o;
+    if (!RM) { if (idle) loop1.play().catch(() => {}); else loop1.pause(); }
+  }
+
+  // film canvas
+  const showFilm = live && !idle && !docked3;
+  if (showFilm !== filmOn) { filmOn = showFilm; el.film.classList.toggle('on', showFilm); needDraw = true; }
+  if (showFilm) {
+    const fi = Math.max(0, Math.min(LAST, Math.round(dF)));
+    if (fi !== drawnIdx || needDraw) {
+      const dir = fi >= lastF ? 1 : -1;
+      if (drawFilm(fi, dir)) needDraw = false;
+      lastF = fi;
+    }
+  }
+
+  // pour fallback still (no film yet / no WebCodecs)
+  el.still2.style.opacity = live ? '0' : '1';
+
+  // sip: shown at dock (or always when there is no film)
+  const sipShow = docked3 || !live;
+  if (sipShow !== sipShown) {
+    sipShown = sipShow;
+    const o = sipShow ? '1' : '0';
+    el.still3.style.opacity = o; loop3.style.opacity = o; el.fd3.style.opacity = o;
+    el.sipwrap.style.background = (sipShow && MOB) ? WALL.s3 : '';
+  }
+  const loopOn = !RM && sipShow && s3Top < H && p3 < .98;
+  if (loopOn !== wasLoop3) {
+    wasLoop3 = loopOn;
+    if (loopOn) { if (docked3 && wasDocked !== true) loop3.currentTime = 0; loop3.play().catch(() => {}); }
+    else loop3.pause();
+  }
+  if (docked3 !== wasDocked) { if (docked3 && loopOn) { loop3.currentTime = 0; loop3.play().catch(() => {}); } wasDocked = docked3; }
+  el.f3.style.marginTop = (-seg(p3, 0, .6) * H * .3) + 'px';
+
+  // explode word
+  const ew = eoc(seg(p1, .30, 1));
+  el.word.style.transform = 'translate3d(0,' + ((1 - ew) * H * .55) + 'px,0)';
+  el.word.style.opacity = live ? seg(p1, .30, .62) : 0;
+
+  // dissolve into the shop
+  const dz = eio(seg(p3, .12, .78));
+  el.sipwrap.style.opacity = 1 - dz * .999;
+  el.sipwrap.style.filter = dz > 0.001 ? 'blur(' + (dz * 9) + 'px)' : '';
+  el.shop.style.opacity = dz;
+  el.shopimg.style.filter = dz < .999 ? 'blur(' + ((1 - dz) * 10) + 'px)' : '';
+  el.shopimg.style.transform = 'scale(' + (1 + (1 - dz) * .04) + ')';
+  if (!shopIn && p3 > .55) { shopIn = true; el.shop.classList.add('in', 'live'); }
+  else if (shopIn && p3 < .35) { shopIn = false; el.shop.classList.remove('in', 'live'); }
+
+  // headlines blur out under the nav
+  if (goAt && now - goAt > 2300) {
+    let a, b;
+    if (MOB) { a = 22; b = 74; }
+    else { const band = H * 80 / 900 * .9, sz = Math.max(70, H * .13); a = band - sz * .35; b = band + sz; }
+    for (const k of blurKids) {
+      const o = seg(k.getBoundingClientRect().top, a, b);
+      if (o >= 1) { if (k._o !== 1) { k.style.opacity = ''; k.style.filter = ''; k._o = 1; } }
+      else { k.style.opacity = o; k.style.filter = 'blur(' + ((1 - o) * 9) + 'px)'; k._o = o; }
+    }
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+window.__s = () => ({ sy: st.sy, nFrames, tPour, shopIn, dF: st.dF });
+})();
+</script>
+</body>
+</html>

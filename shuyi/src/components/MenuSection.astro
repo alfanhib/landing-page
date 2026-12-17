@@ -1,0 +1,66 @@
+---
+/**
+ * Menu terlaris: kartu berfoto produk (gaya deretan gelas di shuyimd.com), digeser ke samping
+ * mengikuti scroll. Menu tanpa foto memakai kartu "Foto menyusul".
+ */
+import { site } from '../config';
+---
+
+<section id="menu" class="menu" aria-labelledby="menu-title">
+  <div class="wc-blot" aria-hidden="true"></div>
+  <div class="menu-pin" data-menu>
+    <div class="menu-head">
+      <p class="eyebrow"><span>03 — Menu terlaris</span></p>
+      <h2 id="menu-title" class="menu-title">Yang paling sering dipesan lagi.</h2>
+      <ul class="menu-cats">{site.categories.map((c) => <li>{c}</li>)}</ul>
+    </div>
+    <ol class="menu-track" data-menu-track>
+      {site.bestSellers.map((b, i) => (
+        <li class:list={['menu-card', b.signature && 'is-sig', !b.photo && 'no-photo']}>
+          <div class="mc-photo">
+            <span class="mc-n">0{i + 1}</span>
+            {b.signature && <span class="mc-tag">Signature</span>}
+            {b.photo ? (
+              <img src={b.photo} alt={b.name} width="720" height="720" loading="lazy" decoding="async" data-mc-img />
+            ) : (
+              <span class="mc-empty" aria-hidden="true">
+                <svg viewBox="0 0 80 120" fill="none" stroke="currentColor" stroke-width="1.4">
+                  <path d="M10 18 H70 L62 112 H18 Z" />
+                  <path d="M6 12 H74 V18 H6 Z" />
+                  <path d="M16 70 H64" stroke-dasharray="3 4" />
+                </svg>
+                <span>Foto menyusul</span>
+              </span>
+            )}
+          </div>
+          <div class="mc-body">
+            {b.zh && <span class="mc-zh">{b.zh}</span>}
+            <h3 class="mc-name">{b.name}</h3>
+            <p class="mc-note">{b.note}</p>
+            <p class="mc-price">{b.price}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <p class="menu-note">{site.priceNote}</p>
+  </div>
+</section>
+
+<script>
+  import { gsap, reducedMotion } from '@landing/template/scripts/smooth-scroll';
+  const root = document.querySelector<HTMLElement>('[data-menu]')!;
+  const track = root.querySelector<HTMLElement>('[data-menu-track]')!;
+  if (!reducedMotion()) {
+    const dist = () => Math.max(0, track.scrollWidth - innerWidth + innerWidth * 0.08);
+    const cards = root.querySelectorAll<HTMLElement>('.menu-card');
+    const imgs = root.querySelectorAll<HTMLElement>('[data-mc-img], .mc-empty');
+    gsap.timeline({
+      scrollTrigger: { trigger: root, start: 'top top', end: () => `+=${dist() + innerHeight * 0.4}`, pin: true, scrub: 1, invalidateOnRefresh: true },
+    })
+      .from(root.querySelectorAll('.menu-head > *'), { y: 30, opacity: 0, stagger: 0.05, duration: 0.15 }, 0)
+      .to(track, { x: () => -dist(), ease: 'none', duration: 1 }, 0.05)
+      .from(cards, { y: 60, opacity: 0, stagger: 0.08, duration: 0.18 }, 0.02)
+      // Gelas naik dan tegak pelan saat kartunya masuk, seperti melayang dari meja.
+      .from(imgs, { yPercent: 14, rotation: (i) => (i % 2 ? 5 : -5), scale: 0.92, stagger: 0.12, duration: 0.3, ease: 'power2.out' }, 0.05);
+  }
+</script>

@@ -1,5 +1,7 @@
 # Shuyi: rencana animasi hero dan prompt Dreamina
 
+> Catatan 17 Des 2026: ini versi Malaysia berlatar gelap. Untuk halaman Indonesia (hero cat air no. 2) pakai `indonesia/prompt-dreamina-cat-air.md`.
+
 Konsep: hero gelap warna grass jelly, gelas Signature Grass Jelly Milk Tea asli Shuyi melayang miring, label bergaya HUD menunjuk ke lapisan isinya (grass jelly, grapes, coconut jelly, red beans, milk tea). Aksen dari isi Shuyi sendiri: merah logo Shuyi untuk tanda kecil, motif peony dari cetakan gelas, teks 书亦烧仙草 dari gelas, badge Halal, "Since 2007" dari brand story.
 
 ## Alur animasi (GSAP + ScrollTrigger + Lenis)

@@ -1,0 +1,79 @@
+---
+/** Cerita merek + angka. Angka menghitung naik saat terlihat. */
+import { site } from '../config';
+const stats = [
+  { value: 2007, prefix: '', suffix: '', label: 'Tahun Shuyi mulai dengan cincau' },
+  { value: site.cities.length, prefix: '', suffix: '', label: `Kota di Indonesia: ${site.cities.join(', ')}` },
+  { value: 5000, prefix: '', suffix: '+', label: 'Gerai Shuyi di seluruh dunia pada 2026' },
+];
+---
+
+<section id="story" class="story" aria-labelledby="story-title">
+  <div class="wc-blot" aria-hidden="true"></div>
+  <p class="eyebrow"><span>04 — Tentang kami</span></p>
+  <h2 id="story-title" class="story-title" data-story-title>
+    19 tahun membuat <em>cincau</em>, satu gelas demi satu gelas.
+  </h2>
+  <p class="story-text" data-st-fade>{site.story}</p>
+  <ul class="stats">
+    {stats.map((s) => (
+      <li data-st-fade>
+        <span class="stat-v">{s.prefix}<span data-count={s.value}>{s.value}</span>{s.suffix}</span>
+        <span class="stat-l">{s.label}</span>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<script>
+  import { gsap, reducedMotion } from '@landing/template/scripts/smooth-scroll';
+  const root = document.querySelector<HTMLElement>('#story')!;
+  if (!reducedMotion()) {
+    const words = root.querySelector('[data-story-title]')!;
+    // Pecah per kata lewat DOM, bukan lewat string innerHTML: di mode dev Astro menambah
+    // atribut data-astro-source-* ke <em>, dan regex string ikut memecah atribut itu.
+    const wrap = (node: Node) => {
+      const outer = document.createElement('span');
+      outer.className = 'w';
+      const inner = document.createElement('span');
+      inner.append(node);
+      outer.append(inner);
+      return outer;
+    };
+    for (const child of Array.from(words.childNodes)) {
+      if (child.nodeType === Node.TEXT_NODE) {
+        const text = child.textContent || '';
+        const parts = text.split(/\s+/).filter(Boolean);
+        // Tanda baca yang menempel ke kata sebelumnya (", satu") tetap menempel.
+        const prev = child.previousSibling as HTMLElement | null;
+        let glued = false;
+        if (parts.length && !/^\s/.test(text) && prev?.classList?.contains('w')) {
+          prev.firstElementChild!.append(parts.shift()!);
+          glued = true;
+        }
+        // Spasi di antara kata tetap ada, supaya pembaca layar membaca judulnya utuh.
+        const out: Node[] = [];
+        if (/^\s/.test(text) || (glued && parts.length)) out.push(document.createTextNode(' '));
+        parts.forEach((t, i) => {
+          if (i) out.push(document.createTextNode(' '));
+          out.push(wrap(document.createTextNode(t)));
+        });
+        if (parts.length && /\s$/.test(text)) out.push(document.createTextNode(' '));
+        child.replaceWith(...out);
+      } else if (child.nodeType === Node.ELEMENT_NODE) {
+        const box = wrap(document.createTextNode(''));
+        child.replaceWith(box);
+        box.firstElementChild!.replaceChildren(child);
+      }
+    }
+    gsap.from(root.querySelectorAll('.w > span'), { yPercent: 110, duration: 1, stagger: 0.04, ease: 'expo.out', scrollTrigger: { trigger: words, start: 'top 80%' } });
+    gsap.from(root.querySelectorAll('[data-st-fade]'), { y: 30, opacity: 0, duration: 0.9, stagger: 0.1, ease: 'power3.out', scrollTrigger: { trigger: root, start: 'top 55%' } });
+    root.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => {
+      const end = Number(el.dataset.count);
+      const from = end === 2007 ? 1990 : 0;
+      const o = { v: from };
+      gsap.to(o, { v: end, duration: 1.8, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 85%' }, onUpdate: () => { el.textContent = end >= 5000 ? Math.round(o.v).toLocaleString('id') : String(Math.round(o.v)); } });
+      el.textContent = String(from);
+    });
+  }
+</script>

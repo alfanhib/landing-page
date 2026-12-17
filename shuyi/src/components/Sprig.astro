@@ -1,0 +1,67 @@
+---
+/**
+ * Satu batang daun cincau. Kalau `image` diisi (PNG Dreamina), dipakai gambar itu;
+ * kalau tidak, daun SVG dari lib/leaves.ts. Pangkal batang = titik putar ayunan.
+ */
+import { sprig } from '../lib/leaves';
+
+interface Props {
+  length: number;
+  pairs: number;
+  leaf: number;
+  bend?: number;
+  seed?: number;
+  tipLeaf?: boolean;
+  /** tempat tetes air terbentuk (ujung daun terakhir) */
+  drip?: boolean;
+  image?: string;
+  class?: string;
+  style?: string;
+}
+const { length, pairs, leaf, bend = 0.12, seed = 3, tipLeaf = true, drip = false, image, class: cls, style } = Astro.props;
+const s = sprig({ length, pairs, leaf, bend, seed, tipLeaf });
+const vb = `${-length * 0.75} ${-6} ${length * 1.5} ${length * 1.3}`;
+const gid = `lg${seed}${length}`;
+---
+
+{
+  image ? (
+    <div class:list={['sprig sprig-img', cls]} style={style} data-sprig>
+      <img src={image} alt="" decoding="async" />
+      {drip && <i data-drip-tip class="sprig-img-tip" />}
+    </div>
+  ) : (
+    <svg class:list={['sprig', cls]} style={style} viewBox={vb} data-sprig aria-hidden="true" overflow="visible">
+      <defs>
+        <linearGradient id={`${gid}a`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#5aa246" />
+          <stop offset=".55" stop-color="#2f6f2a" />
+          <stop offset="1" stop-color="#163d17" />
+        </linearGradient>
+        <linearGradient id={`${gid}b`} x1="1" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#4b9440" />
+          <stop offset=".6" stop-color="#245a22" />
+          <stop offset="1" stop-color="#10300f" />
+        </linearGradient>
+      </defs>
+      <g class="sprig-g">
+        <path d={s.stem} fill="none" stroke="#4e6b2c" stroke-width={Math.max(2, length / 90)} stroke-linecap="round" />
+        {s.leaves.map((l) => (
+          <g transform={`translate(${l.x.toFixed(1)} ${l.y.toFixed(1)}) rotate(${l.angle.toFixed(1)})`}>
+            <g class="leaf">
+              <path d={l.d} fill={`url(#${gid}${l.shade > 0.5 ? 'a' : 'b'})`} />
+              <path d={l.veins} fill="none" stroke="#a7d68c" stroke-opacity=".35" stroke-width={Math.max(0.8, l.len / 110)} stroke-linecap="round" />
+              {l.dew.map(([dx, dy]) => (
+                <g transform={`translate(${dx.toFixed(1)} ${dy.toFixed(1)})`} class="dew">
+                  <circle r={(l.len / 34).toFixed(1)} fill="#d9f3ff" fill-opacity=".35" stroke="#fff" stroke-opacity=".5" stroke-width=".8" />
+                  <circle r={(l.len / 110).toFixed(1)} cx={(-l.len / 90).toFixed(1)} cy={(-l.len / 90).toFixed(1)} fill="#fff" />
+                </g>
+              ))}
+            </g>
+          </g>
+        ))}
+        {drip && <circle data-drip-tip cx={s.tip[0].toFixed(1)} cy={(s.tip[1] - 2).toFixed(1)} r=".5" fill="none" />}
+      </g>
+    </svg>
+  )
+}

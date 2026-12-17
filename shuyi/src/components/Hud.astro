@@ -1,0 +1,26 @@
+---
+/** Label bergaya HUD yang menunjuk ke satu lapisan gelas. Garisnya digambar oleh scripts/hero.ts. */
+interface Props {
+  id: string;
+  name: string;
+  zh?: string;
+  n: string;
+  set: 'a' | 'b' | 'ab';
+  /** posisi desktop & HP dalam % layar: [left, top] */
+  pos: [number, number];
+  posM?: [number, number];
+}
+const { id, name, zh, n, set, pos, posM = pos } = Astro.props;
+---
+
+<div class="hud" data-hud={id} data-set={set} style={`--x:${pos[0]}%;--y:${pos[1]}%;--xm:${posM[0]}%;--ym:${posM[1]}%`}>
+  <span class="hud-tick"></span>
+  <span class="hud-frame">
+    <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+    <span class="hud-box" data-hud-box>
+      <span class="hud-name" data-scramble>{name}</span>
+      {zh && <span class="hud-zh">{zh}</span>}
+    </span>
+  </span>
+  <span class="hud-sub">Lapisan {n} / 05</span>
+</div>

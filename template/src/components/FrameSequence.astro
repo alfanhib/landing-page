@@ -1,0 +1,28 @@
+---
+/**
+ * Canvas untuk frame sequence + gambar diam cadangan di bawahnya.
+ * Pasang skripnya sendiri: createFrameSequence(canvas, opsi, fallback)
+ * dari scripts/frame-sequence.ts, lalu panggil .set(progress) dari ScrollTrigger.
+ */
+interface Props {
+  /** gambar diam yang tampil sampai frame siap (atau kalau tidak ada frame) */
+  still: string;
+  alt: string;
+  class?: string;
+  /** 'lighten' untuk frame berlatar gelap yang sama dengan latar halaman */
+  blend?: 'normal' | 'multiply' | 'lighten' | 'screen';
+}
+const { still, alt, class: cls, blend = 'normal' } = Astro.props;
+---
+
+<div class:list={['fs-wrap', cls]}>
+  <img class="fs-still" data-fs-still src={still} alt={alt} decoding="async" fetchpriority="high" />
+  <canvas class="fs-canvas" data-fs-canvas aria-hidden="true" style={`mix-blend-mode:${blend}`}></canvas>
+  <slot />
+</div>
+
+<style is:global>
+  .fs-wrap { position: relative; }
+  .fs-still, .fs-canvas { display: block; width: 100%; height: 100%; object-fit: contain; transition: opacity .4s ease; }
+  .fs-canvas { position: absolute; inset: 0; opacity: 0; }
+</style>

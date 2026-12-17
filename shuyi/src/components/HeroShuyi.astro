@@ -1,18 +1,309 @@
 ---
 /**
- * KERANGKA. Hero "SINCE 2007 / GRASS JELLY" sesuai docs/konsep/02-sesudah-hero.jpg.
- * Belum ada: gelas asli (frame sequence dari video Dreamina no. 2), label HUD,
- * daun cincau + tetesan (docs/konsep/05-hero-diam-tetesan.jpg).
+ * Hero "segar": bukit cat air tetap, gelas miring melayang dengan frame percikan transparan.
+ * Urutan lapisan (belakang ke depan): kertas krem bertepi tidak rata, bukit hijau cat air,
+ * awan potongan kertas, daun belakang, teks kiri, bahan melayang belakang, gelas (+ percikan
+ * saat tetes kena), bahan melayang depan, garis label, label HUD, daun gantung yang meneteskan
+ * air, segel 19 TAHUN. Tampah bambu, bukit di mulut gelas dan panah 360 hanya muncul kalau
+ * flag showTray / showMouth / showOrbit di config.ts bernilai true.
+ * Efek utama berasal dari video Dreamina: canvas intro (frame percikan, diputar sekali saat
+ * halaman dibuka) dan canvas loop (tetes, diputar terus) bertumpuk di dalam slot FrameSequence.
+ * Semua gerak ada di scripts/hero.ts.
  */
-import PinnedSection from '@landing/template/components/PinnedSection.astro';
-import RevealLine from '@landing/template/components/RevealLine.astro';
+import FrameSequence from '@landing/template/components/FrameSequence.astro';
+import Sprig from './Sprig.astro';
+import Hud from './Hud.astro';
+import { assets, layers, site, hero } from '../config';
+import { hills } from '../lib/ink';
+import { leafPath, veinPath } from '../lib/leaves';
+
+const L = Object.fromEntries(layers.map((l) => [l.name, l]));
+const leaf = (i: number) => assets.leafImages[i] || undefined;
+const f = assets.spinFrames;
+const hc = assets.heroCup;
+const A = assets.heroAnchors;
+const floatStyle = (o: (typeof assets.floaters)[number]) =>
+  `left:${o.x};top:${o.y};width:${o.w};rotate:${o.rot}deg;` + (o.blur ? `filter:blur(${o.blur}px);` : '');
+const floatsBack = assets.floaters.filter((o) => !o.front);
+const floatsFront = assets.floaters.filter((o) => o.front);
+
+/* bukit latar: hijau pastel, landai, makin rapat ke kanan bawah */
+const bgHills = hills(5, 1600, 700, [
+  { base: 0.5, rough: 70, peaks: 3, color: '#cfe0c2', opacity: 0.55 },
+  { base: 0.64, rough: 60, peaks: 3, color: '#b9d4a8', opacity: 0.6 },
+  { base: 0.8, rough: 45, peaks: 4, color: '#a5c993', opacity: 0.55 },
+]);
+
+/* bukit berkabut di mulut gelas */
+const mouthHills = hills(9, 300, 230, [
+  { base: 0.42, rough: 70, peaks: 2, color: '#c9e2bd', opacity: 0.75 },
+  { base: 0.62, rough: 55, peaks: 3, color: '#8cc27a', opacity: 0.85 },
+  { base: 0.82, rough: 30, peaks: 3, color: '#4f8f45', opacity: 0.95 },
+]);
+
+/* daun cincau di tampah: angka acak tetap supaya build selalu sama */
+function rng(seed: number) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+const r = rng(31);
+const TCX = 500, TCY = 165, TRX = 470, TRY = 128;
+const greens = ['#55744a', '#678a59', '#4a6a40', '#5d7f50'];
+const trayLeaves = Array.from({ length: 26 }, (_, i) => {
+  const a = (i / 26) * Math.PI * 2 + r() * 0.3;
+  const rad = 0.34 + r() * 0.5;
+  const x = TCX + Math.cos(a) * TRX * rad;
+  const y = TCY + Math.sin(a) * TRY * rad;
+  const len = 95 + r() * 55;
+  return { x, y, len, rot: (a * 180) / Math.PI + 90 + (r() - 0.5) * 70, d: leafPath(len, 0.6, 9, i + 3), v: veinPath(len, 0.6), c: greens[i % greens.length] };
+}).sort((p, q) => p.y - q.y);
+const backLeaves = trayLeaves.filter((l) => l.y < TCY + 4);
+const frontLeaves = trayLeaves.filter((l) => l.y >= TCY + 4);
+
+/* ujung daun kecil di bibir gelas */
+const tips = Array.from({ length: 13 }, (_, i) => {
+  const t = i / 12;
+  return { x: 22 + t * 256, y: 222 + Math.sin(t * Math.PI) * 4, len: 20 + ((i * 7) % 5) * 2, rot: 180 + (t - 0.5) * 30 };
+});
+const tipD = (len: number) => leafPath(len, 0.62, 5, 7);
+
+/* awan potongan kertas: alas datar, beberapa lengkung */
+const cloudPath = 'M8,78 C-2,78 -2,58 14,54 C10,34 34,24 52,34 C58,10 98,2 114,26 C126,14 156,16 162,40 C184,36 200,56 192,78 Z';
+const clouds = [
+  { cls: 'cl-1', w: 'clamp(140px, 11vw, 220px)' },
+  { cls: 'cl-2', w: 'clamp(70px, 5.6vw, 110px)' },
+  { cls: 'cl-3', w: 'clamp(150px, 12.5vw, 250px)' },
+  { cls: 'cl-4', w: 'clamp(90px, 7.5vw, 150px)' },
+];
 ---
 
-<PinnedSection id="hero" height={100}>
-  <div class="absolute bottom-[12vh] left-[5vw] text-[13vw] leading-[.85] font-semibold tracking-tight uppercase md:text-[9vw]">
-    <RevealLine delay={1}>Since 2007</RevealLine>
-    <RevealLine delay={2}>Grass Jelly</RevealLine>
+<section id="hero" class="hero" aria-label="Shuyi Tea Bar: satu rasa cincau sejak 2007">
+  <div class="hero-pin" data-hero>
+    <div class="h-bg" aria-hidden="true"></div>
+    <svg class="h-paper" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <filter id="paper-edge" x="-2%" y="-2%" width="104%" height="104%">
+          <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="4" result="n" />
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="10" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </defs>
+      <rect x="10" y="12" width="980" height="976" fill="var(--paper-hi)" filter="url(#paper-edge)" />
+    </svg>
+    <div class="h-mottle" aria-hidden="true"></div>
+
+    <svg class="h-hills" data-hills viewBox="0 0 1600 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <filter id="wc-edge" x="-5%" y="-20%" width="110%" height="140%">
+          <feTurbulence type="fractalNoise" baseFrequency=".008 .02" numOctaves="3" seed="2" result="n" />
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G" result="d" />
+          <feGaussianBlur in="d" stdDeviation="2.4" result="b" />
+          <feMorphology in="b" operator="erode" radius="5" result="er" />
+          <feComposite in="b" in2="er" operator="out" result="edge" />
+          <feColorMatrix in="edge" type="matrix" values=".7 0 0 0 0  0 .8 0 0 0  0 0 .7 0 0  0 0 0 .55 0" result="dark" />
+          <feMerge><feMergeNode in="b" /><feMergeNode in="dark" /></feMerge>
+        </filter>
+        <linearGradient id="hills-fade" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#fff" stop-opacity=".05" />
+          <stop offset=".42" stop-color="#fff" stop-opacity=".55" />
+          <stop offset=".7" stop-color="#fff" stop-opacity="1" />
+        </linearGradient>
+        <mask id="hills-mask"><rect width="1600" height="700" fill="url(#hills-fade)" /></mask>
+      </defs>
+      <g mask="url(#hills-mask)" filter="url(#wc-edge)">
+        {bgHills.map((l) => <path d={l.d} fill={l.color} opacity={l.opacity} />)}
+      </g>
+    </svg>
+    <div class="h-grain" aria-hidden="true"></div>
+
+    <div class="h-clouds" aria-hidden="true">
+      {clouds.map((c) => (
+        <svg class={`cloud ${c.cls}`} data-cloud style={`width:${c.w}`} viewBox="-4 0 204 82"><path d={cloudPath} /></svg>
+      ))}
+    </div>
+
+    <!-- daun belakang, blur, tipis -->
+    <div class="h-leaves h-leaves-back" aria-hidden="true">
+      <Sprig class="lf lf-back-r" length={420} pairs={3} leaf={160} bend={-0.15} seed={17} image={leaf(5)} />
+      <Sprig class="lf lf-back-c" length={300} pairs={2} leaf={140} bend={0.2} seed={23} image={leaf(4)} />
+    </div>
+
+    <div class="h-copy">
+      <p class="h-kicker fade-in"><span class="rule"></span>{hero.kicker}</p>
+      <h1 class="h-title">
+        {hero.title.map((t) => <span class="ln"><span data-rise>{t}</span></span>)}
+        <span class="ln ln-since"><span data-rise>{hero.since}</span></span>
+      </h1>
+      <p class="h-lead fade-in">{hero.lead}</p>
+      <div class="h-btns fade-in">
+        <a class="pill pill-red" href="#menu">Lihat menu</a>
+        <a class="pill pill-line" href={site.locationHref} target="_blank" rel="noopener">Cari gerai</a>
+      </div>
+    </div>
+
+    <div class="h-vert fade-in" aria-hidden="true">
+      <span class="zh">{hero.vert}</span><i></i>
+    </div>
+
+    <!-- gelas: posisi > tampah + (scroll > melayang > intro) -->
+    <div class="h-floaters h-floaters-back" aria-hidden="true">
+      {floatsBack.map((o) => <img src={o.src} data-floater data-depth={o.depth} alt="" aria-hidden="true" decoding="async" style={floatStyle(o)} />)}
+    </div>
+
+    <div class="cup-pos" data-cup-pos style={`--cup-aspect:${hc.aspect};--cup-h:${hc.height};--cup-h-m:${hc.heightMobile}`}>
+      {assets.showTray && (assets.trayImage ? (
+        <img class="tray tray-back tray-img" data-tray src={assets.trayImage} alt="" aria-hidden="true" decoding="async" />
+      ) : (
+      <svg class="tray tray-back" data-tray viewBox="0 0 1000 320" aria-hidden="true">
+        <defs>
+          <pattern id="weave" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="14" height="14" fill="#ead6ad" />
+            <path d="M0,3.5H14M0,10.5H14" stroke="#c9a46c" stroke-width="2.4" opacity=".65" />
+            <path d="M3.5,0V14M10.5,0V14" stroke="#b88f57" stroke-width="1.4" opacity=".45" />
+          </pattern>
+          <radialGradient id="tray-shade" cx=".5" cy=".42" r=".6">
+            <stop offset=".55" stop-color="#fff" stop-opacity="0" />
+            <stop offset="1" stop-color="#6b4a22" stop-opacity=".28" />
+          </radialGradient>
+          <radialGradient id="tray-shadow" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#5a4630" stop-opacity=".35" />
+            <stop offset="1" stop-color="#5a4630" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <ellipse cx={TCX} cy={TCY + 26} rx={TRX + 30} ry={TRY + 18} fill="url(#tray-shadow)" />
+        <ellipse cx={TCX} cy={TCY} rx={TRX} ry={TRY} fill="url(#weave)" />
+        <ellipse cx={TCX} cy={TCY} rx={TRX} ry={TRY} fill="url(#tray-shade)" />
+        <ellipse cx={TCX} cy={TCY} rx={TRX - 6} ry={TRY - 5} fill="none" stroke="#a87c45" stroke-width="13" opacity=".9" />
+        <ellipse cx={TCX} cy={TCY} rx={TRX - 22} ry={TRY - 18} fill="none" stroke="#8d6434" stroke-width="2" opacity=".5" />
+        <ellipse cx={TCX} cy={TCY + 10} rx="150" ry="26" fill="#3b2a18" opacity=".22" />
+        {backLeaves.map((l) => (
+          <g transform={`translate(${l.x.toFixed(1)} ${l.y.toFixed(1)}) scale(1 .55) rotate(${l.rot.toFixed(1)})`}>
+            <path d={l.d} fill={l.c} />
+            <path d={l.v} fill="none" stroke="#dbe8c9" stroke-opacity=".4" stroke-width="1.4" />
+          </g>
+        ))}
+      </svg>
+      ))}
+
+      <div class="cup-scroll" data-cup-scroll>
+        <div class="cup-float" data-cup-float>
+          <div class="cup-intro" data-cup-intro>
+            {assets.showMouth && (assets.mouthImage ? (
+              <img class="cup-mouth" data-mouth src={assets.mouthImage} alt="" aria-hidden="true" decoding="async" />
+            ) : (
+            <svg class="cup-mouth" data-mouth viewBox="0 0 300 230" aria-hidden="true">
+              <defs>
+                <linearGradient id="mouth-fade" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#fff" stop-opacity="0" />
+                  <stop offset=".35" stop-color="#fff" stop-opacity=".7" />
+                  <stop offset=".6" stop-color="#fff" stop-opacity="1" />
+                </linearGradient>
+                <mask id="mouth-mask"><rect width="300" height="230" fill="url(#mouth-fade)" /></mask>
+                <filter id="mouth-soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.6" /></filter>
+              </defs>
+              <g mask="url(#mouth-mask)" filter="url(#mouth-soft)">
+                {mouthHills.map((l) => <path d={l.d} fill={l.color} opacity={l.opacity} />)}
+              </g>
+              <ellipse cx="150" cy="224" rx="132" ry="9" fill="#1f2a1a" />
+              {tips.map((t) => (
+                <path d={tipD(t.len)} fill="#4f7d3f" transform={`translate(${t.x.toFixed(1)} ${t.y.toFixed(1)}) rotate(${t.rot.toFixed(1)})`} />
+              ))}
+            </svg>
+            ))}
+            <FrameSequence
+              class="cup"
+              still={hc.still}
+              alt="Shuyi Signature Grass Jelly Milk Tea: cincau, anggur, nata de coco, kacang merah dan teh susu dalam gelas"
+              blend={f.blend}
+            >
+              <canvas class="fs-canvas fs-loop" data-loop-canvas aria-hidden="true" style={`mix-blend-mode:${f.blend}`}></canvas>
+            </FrameSequence>
+            {layers.map((l) => <i class="anchor" data-anchor={l.name} style={`left:${A[l.name][0] * 100}%;top:${A[l.name][1] * 100}%`} />)}
+            <i class="anchor" data-anchor="drip-origin" style={`left:${A.dripOrigin[0] * 100}%;top:${A.dripOrigin[1] * 100}%`} />
+            <i class="anchor" data-anchor="surface" style={`left:${A.surface[0] * 100}%;top:${A.surface[1] * 100}%`} />
+            {assets.impactSplash && (
+              <img class="impact-splash" data-impact-splash src={assets.impactSplash} alt="" aria-hidden="true" decoding="async" style={`left:${A.surface[0] * 100}%;top:${A.surface[1] * 100}%`} />
+            )}
+          </div>
+        </div>
+      </div>
+
+      {assets.showTray && (assets.trayFrontImage ? (
+        <img class="tray tray-front tray-img" src={assets.trayFrontImage} alt="" aria-hidden="true" decoding="async" />
+      ) : !assets.trayImage && (
+      <svg class="tray tray-front" viewBox="0 0 1000 320" aria-hidden="true">
+        {frontLeaves.map((l) => (
+          <g transform={`translate(${l.x.toFixed(1)} ${l.y.toFixed(1)}) scale(1 .55) rotate(${l.rot.toFixed(1)})`}>
+            <path d={l.d} fill={l.c} />
+            <path d={l.v} fill="none" stroke="#dbe8c9" stroke-opacity=".4" stroke-width="1.4" />
+          </g>
+        ))}
+      </svg>
+      ))}
+    </div>
+
+    <div class="h-floaters h-floaters-front" aria-hidden="true">
+      {floatsFront.map((o) => <img src={o.src} data-floater data-depth={o.depth} alt="" aria-hidden="true" decoding="async" style={floatStyle(o)} />)}
+    </div>
+
+    <svg class="h-lines" data-lines aria-hidden="true">
+      <g data-line-group></g>
+      <g data-drip-group></g>
+    </svg>
+
+    <div class="h-huds" aria-hidden="true">
+      <Hud id="Cincau" name="Cincau" zh="仙草" n={L['Cincau'].n} set="a" pos={[67, 25]} posM={[50, 23]} />
+      <Hud id="Anggur" name="Anggur" n={L['Anggur'].n} set="ab" pos={[16, 40]} posM={[5, 41]} />
+      <Hud id="Kacang merah" name="Kacang merah" n={L['Kacang merah'].n} set="a" pos={[70, 57]} posM={[52, 55]} />
+      <Hud id="Nata de coco" name="Nata de coco" n={L['Nata de coco'].n} set="b" pos={[16, 50]} posM={[5, 52]} />
+      <Hud id="Teh susu segar" name="Teh susu segar" n={L['Teh susu segar'].n} set="b" pos={[66, 68]} posM={[46, 69]} />
+    </div>
+
+    {assets.showOrbit && (
+      <>
+        <svg class="h-orbit" data-orbit viewBox="0 0 400 120" aria-hidden="true">
+          <defs><marker id="orbit-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="orbit-head" /></marker></defs>
+          <path class="orbit-path" d="M 354 78 A 170 42 0 1 1 364 49" marker-end="url(#orbit-arrow)" pathLength="1" />
+        </svg>
+        <span class="h-orbit-label" data-orbit-label aria-hidden="true">360° · gulir</span>
+      </>
+    )}
+
+    <!-- daun gantung yang meneteskan air ke mulut gelas -->
+    <div class="h-leaves h-leaves-front" aria-hidden="true">
+      <Sprig class="lf lf-hang" length={260} pairs={2} leaf={95} bend={0.03} seed={2} drip image={leaf(0)} />
+    </div>
+
+    {assets.dripLoopVideo && (
+      <video class="h-drip-video" src={assets.dripLoopVideo} autoplay muted loop playsinline aria-hidden="true" />
+    )}
+
+    <div class="h-seal" data-seal aria-label={`${hero.seal.n} ${hero.seal.label}`}>
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <defs>
+          <radialGradient id="seal-wash" cx=".45" cy=".4" r=".62">
+            <stop offset="0" stop-color="#e5656a" />
+            <stop offset=".62" stop-color="#d63a41" />
+            <stop offset="1" stop-color="#b8242c" />
+          </radialGradient>
+          <filter id="seal-rough" x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="8" result="n" />
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+        </defs>
+        <circle cx="100" cy="100" r="92" fill="url(#seal-wash)" filter="url(#seal-rough)" />
+        <circle cx="100" cy="100" r="82" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.6" />
+      </svg>
+      <span class="seal-n">{hero.seal.n}</span><span class="seal-l">{hero.seal.label}</span>
+    </div>
+
+    <div class="h-foot fade-in" aria-hidden="true">
+      <span>Gulir</span><span class="bar"><i data-scroll-bar></i></span><span class="h-count" data-scroll-count>01 / 05</span>
+      <span class="h-news"><b>{hero.news}</b><span>{hero.newsCities.join(' · ')}</span></span>
+    </div>
+
+    <div class="h-wash" data-wash aria-hidden="true"></div>
   </div>
-  <p class="fade d3 absolute right-[4vw] top-1/2 -translate-y-1/2 text-2xl tracking-[.4em] [writing-mode:vertical-rl] opacity-60">书亦烧仙草</p>
-  <!-- TODO: <canvas> gelas berputar, label HUD per lapisan, badge Halal -->
-</PinnedSection>
+</section>
+
+<script>
+  import { initHero } from '../scripts/hero';
+  import { assets } from '../config';
+  initHero(assets.spinFrames, { loop: assets.loopFrames });
+</script>

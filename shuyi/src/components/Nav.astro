@@ -1,0 +1,19 @@
+---
+import { assets, site, hero } from '../config';
+---
+
+<header class="nav" data-nav-wrap>
+  <nav data-nav aria-label="Utama">
+    <a class="nav-logo" href="#hero" aria-label="Shuyi Tea Bar, kembali ke atas">
+      <img class="logo-r" src={assets.logoRed} alt="Shuyi" width="720" height="113" />
+      <span class="nav-sub">{hero.brandSub}</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#menu">Menu</a></li>
+      <li><a href="#gerai">Gerai</a></li>
+      <!-- belum ada halaman promo resmi; promo Shuyi Indonesia diumumkan di Instagram -->
+      <li><a href={site.instagram.href} target="_blank" rel="noopener">Promo</a></li>
+    </ul>
+    <a class="nav-cta" href={site.locationHref} target="_blank" rel="noopener">Cari gerai</a>
+  </nav>
+</header>

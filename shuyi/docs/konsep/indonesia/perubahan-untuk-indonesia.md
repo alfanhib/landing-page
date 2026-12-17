@@ -32,3 +32,18 @@ Belum ada kode yang diubah.
 9. **Footer.astro:** alamat Kuala Lumpur, link situs Malaysia, dan #shuyi_my diganti data Indonesia, tambah daftar kota gerai.
 10. **Halaman dasar (`<html lang>`):** jadi `id`. Judul dan deskripsi SEO ke bahasa Indonesia.
 11. **Aset:** logo merah perlu dibuat (sekarang hanya versi putih dan gelap). Prompt Dreamina untuk daun dan latar perlu ganti ke latar krem atau transparan, bukan latar gelap #15110C.
+
+## Keputusan 17 Des 2026: hero cat air nomor 2
+
+Alf memilih **hero nomor 2** (`06-hero-cat-air-2-ide-baru.jpg`, banding di `07-banding-hero-cat-air.jpg`). Ini menggantikan hero krem dengan lanskap tinta di `02-hero-indonesia.jpg`.
+
+Isi hero 2, semuanya diambil dari Instagram @shuyi.indonesia:
+- Gaya cat air: kertas krem, sapuan pastel dengan tepi lebih gelap, awan potongan kertas berbayang, kabut abu-biru di tepi, tepi kertas tidak rata.
+- Logo **SHUYI TEA BAR** warna merah.
+- Kiri: baris kecil "NO. 1 WORLD GRASS JELLY & TEA", judul serif tebal merah "Satu Rasa / Cincau,", lalu "sejak 2007." miring warna cokelat, paragraf singkat, tombol merah LIHAT MENU dan tombol garis CARI GERAI.
+- Kanan: gelas berdiri di tampah bambu penuh daun cincau. Mulut gelas jadi kolam cincau dengan bukit hijau berkabut dan awan kertas. Daun cincau menggantung dan menetes ke kolam (animasi saat hero diam).
+- Segel merah "19 TAHUN" (ulang tahun ke-19), tulisan vertikal 一味仙草.
+- Bawah: "21 GERAI BARU SAMPAI FEBRUARI" dan JAKARTA · BALI · SURABAYA · MAKASSAR · BATAM · MANADO.
+- Menu: MENU, GERAI, PROMO, tombol CARI GERAI.
+
+Belum diterapkan ke kode PR #2. Kalau diterapkan, poin 1 (tema), 3 (copy hero), 5 (nav/logo) dan 8 (daftar kota) di atas ikut berubah, dan prompt Dreamina perlu aset baru: tampah bambu dengan daun cincau dan bukit cat air di mulut gelas, latar krem atau transparan.

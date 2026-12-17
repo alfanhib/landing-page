@@ -1,60 +1,189 @@
 ---
 /**
- * Hero Shuyi versi Indonesia, sesuai docs/konsep/indonesia/02-hero-indonesia.jpg.
- * Urutan lapisan (belakang ke depan): kertas krem, lingkaran merah pucat, lanskap tinta,
- * daun belakang (blur), SEJAK / 2007, gelas, garis label, label HUD, CINCAU, daun depan,
- * jelly depan. Semua gerak ada di scripts/hero.ts.
+ * Hero cat air (pilihan Alf 17 Des 2026), sesuai docs/konsep/indonesia/06-hero-cat-air-2-ide-baru.jpg.
+ * Urutan lapisan (belakang ke depan): kertas krem bertepi tidak rata, bukit hijau cat air,
+ * awan potongan kertas, teks kiri, gelas di tampah bambu penuh daun cincau (bukit berkabut
+ * di mulut gelas), garis label, label HUD, daun gantung yang meneteskan air, segel 19 TAHUN.
+ * Semua gerak ada di scripts/hero.ts.
  */
 import FrameSequence from '@landing/template/components/FrameSequence.astro';
 import Sprig from './Sprig.astro';
 import Hud from './Hud.astro';
-import { assets, layers, site } from '../config';
-import { inkLandscape } from '../lib/ink';
-const ink = inkLandscape(7);
+import { assets, layers, site, hero } from '../config';
+import { hills } from '../lib/ink';
+import { leafPath, veinPath } from '../lib/leaves';
 
 const L = Object.fromEntries(layers.map((l) => [l.name, l]));
 const leaf = (i: number) => assets.leafImages[i] || undefined;
 const f = assets.spinFrames;
+
+/* bukit latar: hijau pastel, landai, makin rapat ke kanan bawah */
+const bgHills = hills(5, 1600, 700, [
+  { base: 0.5, rough: 70, peaks: 3, color: '#cfe0c2', opacity: 0.55 },
+  { base: 0.64, rough: 60, peaks: 3, color: '#b9d4a8', opacity: 0.6 },
+  { base: 0.8, rough: 45, peaks: 4, color: '#a5c993', opacity: 0.55 },
+]);
+
+/* bukit berkabut di mulut gelas */
+const mouthHills = hills(9, 300, 230, [
+  { base: 0.42, rough: 70, peaks: 2, color: '#c9e2bd', opacity: 0.75 },
+  { base: 0.62, rough: 55, peaks: 3, color: '#8cc27a', opacity: 0.85 },
+  { base: 0.82, rough: 30, peaks: 3, color: '#4f8f45', opacity: 0.95 },
+]);
+
+/* daun cincau di tampah: angka acak tetap supaya build selalu sama */
+function rng(seed: number) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+const r = rng(31);
+const TCX = 500, TCY = 165, TRX = 470, TRY = 128;
+const greens = ['#55744a', '#678a59', '#4a6a40', '#5d7f50'];
+const trayLeaves = Array.from({ length: 26 }, (_, i) => {
+  const a = (i / 26) * Math.PI * 2 + r() * 0.3;
+  const rad = 0.34 + r() * 0.5;
+  const x = TCX + Math.cos(a) * TRX * rad;
+  const y = TCY + Math.sin(a) * TRY * rad;
+  const len = 95 + r() * 55;
+  return { x, y, len, rot: (a * 180) / Math.PI + 90 + (r() - 0.5) * 70, d: leafPath(len, 0.6, 9, i + 3), v: veinPath(len, 0.6), c: greens[i % greens.length] };
+}).sort((p, q) => p.y - q.y);
+const backLeaves = trayLeaves.filter((l) => l.y < TCY + 4);
+const frontLeaves = trayLeaves.filter((l) => l.y >= TCY + 4);
+
+/* ujung daun kecil di bibir gelas */
+const tips = Array.from({ length: 13 }, (_, i) => {
+  const t = i / 12;
+  return { x: 22 + t * 256, y: 222 + Math.sin(t * Math.PI) * 4, len: 20 + ((i * 7) % 5) * 2, rot: 180 + (t - 0.5) * 30 };
+});
+const tipD = (len: number) => leafPath(len, 0.62, 5, 7);
+
+/* awan potongan kertas: alas datar, beberapa lengkung */
+const cloudPath = 'M8,78 C-2,78 -2,58 14,54 C10,34 34,24 52,34 C58,10 98,2 114,26 C126,14 156,16 162,40 C184,36 200,56 192,78 Z';
+const clouds = [
+  { cls: 'cl-1', w: 'clamp(140px, 11vw, 220px)' },
+  { cls: 'cl-2', w: 'clamp(70px, 5.6vw, 110px)' },
+  { cls: 'cl-3', w: 'clamp(150px, 12.5vw, 250px)' },
+  { cls: 'cl-4', w: 'clamp(90px, 7.5vw, 150px)' },
+];
 ---
 
-<section id="hero" class="hero" aria-label="Shuyi Signature Grass Jelly Milk Tea">
+<section id="hero" class="hero" aria-label="Shuyi Tea Bar: satu rasa cincau sejak 2007">
   <div class="hero-pin" data-hero>
     <div class="h-bg" aria-hidden="true"></div>
-    <div class="h-sun" data-sun aria-hidden="true"><i class="h-sun-ring"></i><i class="h-sun-disc"></i></div>
-    <svg class="h-ink" data-ink viewBox="0 0 1600 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <svg class="h-paper" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
       <defs>
-        {ink.map((l, i) => <filter id={`ink-b${i}`} x="-5%" y="-20%" width="110%" height="140%"><feGaussianBlur stdDeviation={l.blur} /></filter>)}
-        <linearGradient id="ink-fade" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#fff" stop-opacity="1" />
-          <stop offset=".55" stop-color="#fff" stop-opacity=".55" />
-          <stop offset="1" stop-color="#fff" stop-opacity="0" />
-        </linearGradient>
-        <mask id="ink-mask"><rect width="1600" height="700" fill="url(#ink-fade)" /></mask>
+        <filter id="paper-edge" x="-2%" y="-2%" width="104%" height="104%">
+          <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="4" result="n" />
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="10" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
       </defs>
-      <g mask="url(#ink-mask)">
-        {ink.map((l, i) => <path d={l.d} fill="#6d6860" opacity={l.opacity} filter={`url(#ink-b${i})`} />)}
+      <rect x="10" y="12" width="980" height="976" fill="var(--paper-hi)" filter="url(#paper-edge)" />
+    </svg>
+    <div class="h-mottle" aria-hidden="true"></div>
+
+    <svg class="h-hills" data-hills viewBox="0 0 1600 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <filter id="wc-edge" x="-5%" y="-20%" width="110%" height="140%">
+          <feTurbulence type="fractalNoise" baseFrequency=".008 .02" numOctaves="3" seed="2" result="n" />
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G" result="d" />
+          <feGaussianBlur in="d" stdDeviation="2.4" result="b" />
+          <feMorphology in="b" operator="erode" radius="5" result="er" />
+          <feComposite in="b" in2="er" operator="out" result="edge" />
+          <feColorMatrix in="edge" type="matrix" values=".7 0 0 0 0  0 .8 0 0 0  0 0 .7 0 0  0 0 0 .55 0" result="dark" />
+          <feMerge><feMergeNode in="b" /><feMergeNode in="dark" /></feMerge>
+        </filter>
+        <linearGradient id="hills-fade" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#fff" stop-opacity=".05" />
+          <stop offset=".42" stop-color="#fff" stop-opacity=".55" />
+          <stop offset=".7" stop-color="#fff" stop-opacity="1" />
+        </linearGradient>
+        <mask id="hills-mask"><rect width="1600" height="700" fill="url(#hills-fade)" /></mask>
+      </defs>
+      <g mask="url(#hills-mask)" filter="url(#wc-edge)">
+        {bgHills.map((l) => <path d={l.d} fill={l.color} opacity={l.opacity} />)}
       </g>
     </svg>
     <div class="h-grain" aria-hidden="true"></div>
 
-    <!-- daun belakang, blur -->
-    <div class="h-leaves h-leaves-back" aria-hidden="true">
-      <Sprig class="lf lf-back-l" length={520} pairs={3} leaf={210} bend={0.18} seed={11} image={leaf(4)} />
-      <Sprig class="lf lf-back-l2" length={380} pairs={2} leaf={170} bend={-0.1} seed={5} image={leaf(4)} />
-      <Sprig class="lf lf-back-r" length={420} pairs={3} leaf={160} bend={-0.15} seed={17} image={leaf(5)} />
-      <Sprig class="lf lf-back-c" length={300} pairs={2} leaf={140} bend={0.2} seed={23} image={leaf(5)} />
+    <div class="h-clouds" aria-hidden="true">
+      {clouds.map((c) => (
+        <svg class={`cloud ${c.cls}`} data-cloud style={`width:${c.w}`} viewBox="-4 0 204 82"><path d={cloudPath} /></svg>
+      ))}
     </div>
 
-    <h1 class="h-type h-type-top" aria-label="Cincau Shuyi sejak 2007">
-      <span class="ln ln-since"><span data-rise>Sejak</span></span>
-      <span class="ln ln-year"><span data-rise>2007</span></span>
-    </h1>
+    <!-- daun belakang, blur, tipis -->
+    <div class="h-leaves h-leaves-back" aria-hidden="true">
+      <Sprig class="lf lf-back-r" length={420} pairs={3} leaf={160} bend={-0.15} seed={17} image={leaf(5)} />
+      <Sprig class="lf lf-back-c" length={300} pairs={2} leaf={140} bend={0.2} seed={23} image={leaf(4)} />
+    </div>
 
-    <!-- gelas: posisi > scroll > melayang > intro -->
+    <div class="h-copy">
+      <p class="h-kicker fade-in"><span class="rule"></span>{hero.kicker}</p>
+      <h1 class="h-title">
+        {hero.title.map((t) => <span class="ln"><span data-rise>{t}</span></span>)}
+        <span class="ln ln-since"><span data-rise>{hero.since}</span></span>
+      </h1>
+      <p class="h-lead fade-in">{hero.lead}</p>
+      <div class="h-btns fade-in">
+        <a class="pill pill-red" href="#menu">Lihat menu</a>
+        <a class="pill pill-line" href={site.locationHref} target="_blank" rel="noopener">Cari gerai</a>
+      </div>
+    </div>
+
+    <div class="h-vert fade-in" aria-hidden="true">
+      <span class="zh">{hero.vert}</span><i></i>
+    </div>
+
+    <!-- gelas: posisi > tampah + (scroll > melayang > intro) -->
     <div class="cup-pos" data-cup-pos>
+      <svg class="tray tray-back" data-tray viewBox="0 0 1000 320" aria-hidden="true">
+        <defs>
+          <pattern id="weave" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="14" height="14" fill="#ead6ad" />
+            <path d="M0,3.5H14M0,10.5H14" stroke="#c9a46c" stroke-width="2.4" opacity=".65" />
+            <path d="M3.5,0V14M10.5,0V14" stroke="#b88f57" stroke-width="1.4" opacity=".45" />
+          </pattern>
+          <radialGradient id="tray-shade" cx=".5" cy=".42" r=".6">
+            <stop offset=".55" stop-color="#fff" stop-opacity="0" />
+            <stop offset="1" stop-color="#6b4a22" stop-opacity=".28" />
+          </radialGradient>
+          <radialGradient id="tray-shadow" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#5a4630" stop-opacity=".35" />
+            <stop offset="1" stop-color="#5a4630" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <ellipse cx={TCX} cy={TCY + 26} rx={TRX + 30} ry={TRY + 18} fill="url(#tray-shadow)" />
+        <ellipse cx={TCX} cy={TCY} rx={TRX} ry={TRY} fill="url(#weave)" />
+        <ellipse cx={TCX} cy={TCY} rx={TRX} ry={TRY} fill="url(#tray-shade)" />
+        <ellipse cx={TCX} cy={TCY} rx={TRX - 6} ry={TRY - 5} fill="none" stroke="#a87c45" stroke-width="13" opacity=".9" />
+        <ellipse cx={TCX} cy={TCY} rx={TRX - 22} ry={TRY - 18} fill="none" stroke="#8d6434" stroke-width="2" opacity=".5" />
+        <ellipse cx={TCX} cy={TCY + 10} rx="150" ry="26" fill="#3b2a18" opacity=".22" />
+        {backLeaves.map((l) => (
+          <g transform={`translate(${l.x.toFixed(1)} ${l.y.toFixed(1)}) scale(1 .55) rotate(${l.rot.toFixed(1)})`}>
+            <path d={l.d} fill={l.c} />
+            <path d={l.v} fill="none" stroke="#dbe8c9" stroke-opacity=".4" stroke-width="1.4" />
+          </g>
+        ))}
+      </svg>
+
       <div class="cup-scroll" data-cup-scroll>
         <div class="cup-float" data-cup-float>
           <div class="cup-intro" data-cup-intro>
+            <svg class="cup-mouth" data-mouth viewBox="0 0 300 230" aria-hidden="true">
+              <defs>
+                <linearGradient id="mouth-fade" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#fff" stop-opacity="0" />
+                  <stop offset=".35" stop-color="#fff" stop-opacity=".7" />
+                  <stop offset=".6" stop-color="#fff" stop-opacity="1" />
+                </linearGradient>
+                <mask id="mouth-mask"><rect width="300" height="230" fill="url(#mouth-fade)" /></mask>
+                <filter id="mouth-soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.6" /></filter>
+              </defs>
+              <g mask="url(#mouth-mask)" filter="url(#mouth-soft)">
+                {mouthHills.map((l) => <path d={l.d} fill={l.color} opacity={l.opacity} />)}
+              </g>
+              <ellipse cx="150" cy="224" rx="132" ry="9" fill="#1f2a1a" />
+              {tips.map((t) => (
+                <path d={tipD(t.len)} fill="#4f7d3f" transform={`translate(${t.x.toFixed(1)} ${t.y.toFixed(1)}) rotate(${t.rot.toFixed(1)})`} />
+              ))}
+            </svg>
             <FrameSequence
               class="cup"
               still={assets.cupStill}
@@ -62,10 +191,19 @@ const f = assets.spinFrames;
               blend={f.blend}
             />
             {layers.map((l) => <i class="anchor" data-anchor={l.name} style={`left:${l.anchor[0] * 100}%;top:${l.anchor[1] * 100}%`} />)}
-            <i class="anchor" data-anchor="surface" style="left:56%;top:4.5%" />
+            <i class="anchor" data-anchor="surface" style="left:50%;top:3.5%" />
           </div>
         </div>
       </div>
+
+      <svg class="tray tray-front" viewBox="0 0 1000 320" aria-hidden="true">
+        {frontLeaves.map((l) => (
+          <g transform={`translate(${l.x.toFixed(1)} ${l.y.toFixed(1)}) scale(1 .55) rotate(${l.rot.toFixed(1)})`}>
+            <path d={l.d} fill={l.c} />
+            <path d={l.v} fill="none" stroke="#dbe8c9" stroke-opacity=".4" stroke-width="1.4" />
+          </g>
+        ))}
+      </svg>
     </div>
 
     <svg class="h-lines" data-lines aria-hidden="true">
@@ -87,40 +225,37 @@ const f = assets.spinFrames;
     </svg>
     <span class="h-orbit-label" data-orbit-label aria-hidden="true">360° · gulir</span>
 
-    <p class="h-type h-type-bottom" aria-hidden="true">
-      <span class="ln"><span data-rise>Cincau</span></span>
-    </p>
-
-    <!-- daun depan, tajam -->
+    <!-- daun gantung yang meneteskan air ke mulut gelas -->
     <div class="h-leaves h-leaves-front" aria-hidden="true">
-      <Sprig class="lf lf-hang" length={150} pairs={1} leaf={70} bend={0.02} seed={2} drip image={leaf(0)} />
-      <Sprig class="lf lf-top-r" length={340} pairs={3} leaf={120} bend={0.14} seed={29} image={leaf(1)} />
-      <Sprig class="lf lf-bot-l" length={460} pairs={3} leaf={170} bend={-0.12} seed={41} image={leaf(2)} />
-      <Sprig class="lf lf-bot-r" length={720} pairs={5} leaf={150} bend={0.1} seed={37} image={leaf(3)} />
+      <Sprig class="lf lf-hang" length={260} pairs={2} leaf={95} bend={0.03} seed={2} drip image={leaf(0)} />
     </div>
 
     {assets.dripLoopVideo && (
       <video class="h-drip-video" src={assets.dripLoopVideo} autoplay muted loop playsinline aria-hidden="true" />
     )}
 
-    <img class="h-jelly" data-jelly src={assets.jellyFront} alt="" aria-hidden="true" />
-
-    <div class="h-meta">
-      <div class="h-halal fade-in">
-        <span class="badge">Halal</span><span class="rule"></span><span>Indonesia</span>
-      </div>
-      <p class="h-name fade-in">Signature Grass Jelly Milk Tea</p>
-      <p class="h-desc fade-in">Cincau lembut, teh susu, dan topping berlapis.</p>
-      <p class="h-price fade-in">Mulai {site.priceFrom}</p>
+    <div class="h-seal" data-seal aria-label={`${hero.seal.n} ${hero.seal.label}`}>
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <defs>
+          <radialGradient id="seal-wash" cx=".45" cy=".4" r=".62">
+            <stop offset="0" stop-color="#e5656a" />
+            <stop offset=".62" stop-color="#d63a41" />
+            <stop offset="1" stop-color="#b8242c" />
+          </radialGradient>
+          <filter id="seal-rough" x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="8" result="n" />
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+        </defs>
+        <circle cx="100" cy="100" r="92" fill="url(#seal-wash)" filter="url(#seal-rough)" />
+        <circle cx="100" cy="100" r="82" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.6" />
+      </svg>
+      <span class="seal-n">{hero.seal.n}</span><span class="seal-l">{hero.seal.label}</span>
     </div>
 
     <div class="h-foot fade-in" aria-hidden="true">
-      <span>Gulir</span><span class="bar"><i data-scroll-bar></i></span><span data-scroll-count>01 / 05</span>
-      <span class="h-cities">{site.cities.join(' · ')}</span>
-    </div>
-
-    <div class="h-vert fade-in" aria-hidden="true">
-      <span class="zh">书亦烧仙草</span><span class="est">Sejak 2007</span>
+      <span>Gulir</span><span class="bar"><i data-scroll-bar></i></span><span class="h-count" data-scroll-count>01 / 05</span>
+      <span class="h-news"><b>{hero.news}</b><span>{hero.newsCities.join(' · ')}</span></span>
     </div>
 
     <div class="h-wash" data-wash aria-hidden="true"></div>

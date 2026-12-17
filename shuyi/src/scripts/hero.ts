@@ -1,8 +1,10 @@
 /**
- * Semua gerak hero Shuyi (lihat docs/konsep/rencana-animasi-dan-prompt-dreamina.md):
- * 1. intro saat halaman dibuka, 2. diam (gelas melayang, daun bergoyang, tetes air),
- * 3. scroll: hero di-pin, gelas berputar (frame Dreamina atau gerak cadangan),
- *    label berganti, panah 360° muncul, latar memudar ke warna susu teh.
+ * Semua gerak hero cat air Shuyi (docs/konsep/indonesia/06-hero-cat-air-2-ide-baru.jpg):
+ * 1. intro saat halaman dibuka, 2. diam (gelas melayang di atas tampah, daun bergoyang,
+ *    tetes air jatuh ke mulut gelas, awan bergeser, segel bergoyang),
+ * 3. scroll: hero di-pin, teks kiri pergi, gelas pindah ke tengah dan berputar
+ *    (frame Dreamina atau gerak cadangan), label muncul dan berganti, panah 360°,
+ *    latar memudar ke warna susu teh.
  */
 import { gsap, ScrollTrigger, initSmoothScroll, reducedMotion } from '@landing/template/scripts/smooth-scroll';
 import { createFrameSequence, type FrameSequenceOptions } from '@landing/template/scripts/frame-sequence';
@@ -12,6 +14,7 @@ const q = <T extends Element = HTMLElement>(s: string, r: ParentNode = document)
 const qa = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)];
 const center = (el: Element) => { const b = el.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; };
 
+type HudSet = 'none' | 'a' | 'b';
 interface SpinConfig extends FrameSequenceOptions { fit?: { scale: number; x: number; y: number } }
 
 export function initHero(spin: SpinConfig) {
@@ -78,9 +81,9 @@ export function initHero(spin: SpinConfig) {
     });
   }
 
-  function showSet(set: 'a' | 'b', instant = false) {
+  function showSet(set: HudSet, instant = false) {
     for (const h of huds) {
-      const on = h.set.includes(set);
+      const on = set !== 'none' && h.set.includes(set);
       const wasOn = h.el.classList.contains('on');
       if (on === wasOn && !instant) continue;
       h.el.classList.toggle('on', on);
@@ -175,31 +178,36 @@ export function initHero(spin: SpinConfig) {
   const rise = qa('[data-rise]', root);
   const cupIntro = q('[data-cup-intro]', root);
   const fades = qa('.fade-in', root);
-  const jelly = q('[data-jelly]', root);
+  const tray = qa('.tray', root);
+  const clouds = qa('[data-cloud]', root);
+  const seal = q('[data-seal]', root);
   const navEls = qa('[data-nav] > *');
 
   const idle: gsap.core.Animation[] = [];
   function startIdle() {
     if (reduced) return;
-    idle.push(gsap.to(q('[data-cup-float]', root), { y: 8, rotation: 1.5, duration: 3, ease: 'sine.inOut', yoyo: true, repeat: -1, startAt: { y: -8, rotation: -1.5 } }));
-    idle.push(gsap.to(jelly, { y: -10, duration: 3.6, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
+    // gelas melayang pelan di atas tampah
+    idle.push(gsap.to(q('[data-cup-float]', root), { y: -10, rotation: 0.8, duration: 3.2, ease: 'sine.inOut', yoyo: true, repeat: -1, startAt: { y: 0, rotation: -0.8 } }));
+    clouds.forEach((c, i) => idle.push(gsap.to(c, { x: (i % 2 ? -1 : 1) * (18 + i * 6), duration: 9 + i * 2, ease: 'sine.inOut', yoyo: true, repeat: -1 })));
+    idle.push(gsap.to(seal, { rotation: 6, y: -6, duration: 4.2, ease: 'sine.inOut', yoyo: true, repeat: -1, startAt: { rotation: -4, y: 0 } }));
     swayLeaves();
     gsap.delayedCall(0.6, drip);
   }
 
   placeHang();
   if (reduced) {
-    showSet('a', true);
+    showSet('none', true);
   } else {
     const tl = gsap.timeline({ defaults: { ease: 'expo.out' }, delay: 0.15 });
-    tl.from(q('[data-sun]', root), { scale: 0.86, opacity: 0, duration: 1.6, ease: 'power3.out' }, 0)
-      .from(q('[data-ink]', root), { yPercent: 8, opacity: 0, duration: 1.8, ease: 'power3.out' }, 0)
+    tl.from(q('[data-hills]', root), { yPercent: 10, opacity: 0, duration: 1.8, ease: 'power3.out' }, 0)
+      .from(clouds, { y: 30, opacity: 0, scale: 0.9, duration: 1.4, stagger: 0.1, ease: 'power3.out' }, 0.1)
       .from(rise, { yPercent: 105, duration: 1.2, stagger: 0.08 }, 0.05)
-      .from(cupIntro, { y: 120, rotation: 11, filter: 'blur(6px)', opacity: 0, duration: 1.3 }, 0.1)
-      .from(qa('.lf', root), { opacity: 0, y: (i) => (i % 2 ? 40 : -40), duration: 1.4, stagger: 0.06 }, 0.2)
-      .from(jelly, { y: 120, opacity: 0, duration: 1.2 }, 0.4)
-      .add(() => showSet('a'), 0.75)
-      .from(fades, { y: 18, opacity: 0, duration: 0.9, stagger: 0.08 }, 0.9)
+      .from(tray, { scale: 0.7, opacity: 0, duration: 1.2, transformOrigin: '50% 55%' }, 0.15)
+      .from(cupIntro, { y: -160, filter: 'blur(6px)', opacity: 0, duration: 1.3 }, 0.25)
+      .from(q('[data-mouth]', root), { scaleY: 0, transformOrigin: '50% 100%', duration: 1.1, ease: 'power3.out' }, 0.85)
+      .from(qa('.lf', root), { opacity: 0, y: (i) => (i % 2 ? 40 : -40), duration: 1.4, stagger: 0.06 }, 0.3)
+      .from(seal, { scale: 0, rotation: -40, duration: 1, ease: 'back.out(1.8)' }, 0.9)
+      .from(fades, { y: 18, opacity: 0, duration: 0.9, stagger: 0.08 }, 0.7)
       .from(navEls, { y: -14, opacity: 0, duration: 0.8, stagger: 0.05 }, 0.9)
       .add(startIdle, 1.1);
   }
@@ -217,26 +225,27 @@ export function initHero(spin: SpinConfig) {
 
   /* ---------- scroll: pin + putar ---------- */
   const cupScroll = q('[data-cup-scroll]', root);
-  const sun = q('[data-sun]', root);
-  const inkEl = q('[data-ink]', root);
+  const hillsEl = q('[data-hills]', root);
+  const cupPos = q('[data-cup-pos]', root);
   const orbit = q<SVGPathElement>('.orbit-path', root);
   const orbitLabel = q('[data-orbit-label]', root);
   gsap.set(orbit, { strokeDasharray: 1, strokeDashoffset: 1 });
   gsap.set([q('[data-orbit]', root), orbitLabel], { opacity: 0 });
   const bar = q('[data-scroll-bar]', root);
   const count = q('[data-scroll-count]', root);
-  let set: 'a' | 'b' = 'a';
+  let set: HudSet = 'none';
   const mm = gsap.matchMedia();
   mm.add({ reduce: '(prefers-reduced-motion: reduce)', ok: '(prefers-reduced-motion: no-preference)' }, (ctx) => {
     if (ctx.conditions!.reduce) return;
     const st = gsap.timeline({
       defaults: { ease: 'none' },
       scrollTrigger: {
-        trigger: root, start: 'top top', end: '+=220%', pin: true, scrub: 1,
+        trigger: root, start: 'top top', end: '+=220%', pin: true, scrub: 1, invalidateOnRefresh: true,
         onUpdate(self) {
           const p = self.progress;
           seq?.set(gsap.utils.clamp(0, 1, (p - 0.05) / 0.7));
-          const want = p > 0.38 ? 'b' : 'a';
+          const want: HudSet = p < 0.12 ? 'none' : p > 0.45 ? 'b' : 'a';
+          placeHang();
           if (want !== set) { set = want; showSet(set); }
           gsap.set(bar, { scaleX: Math.max(0.08, p) });
           count.textContent = `0${Math.min(5, 1 + Math.floor(p * 2.2))} / 05`;
@@ -246,9 +255,14 @@ export function initHero(spin: SpinConfig) {
         },
       },
     });
-    // gelas: tegak + putar. Tanpa frame Dreamina: putar 3D kecil sebagai cadangan.
-    // CSS memberi miring -13deg (rotate); rotation +13 di sini membuat gelas tegak.
-    st.to(cupScroll, { rotation: 13, scale: 1.05, duration: 0.7, ease: 'power1.inOut' }, 0);
+    // teks kiri pergi, gelas pindah ke tengah lalu berputar.
+    // Tanpa frame Dreamina: putar 3D kecil sebagai cadangan.
+    st.to(qa('.h-copy, .h-vert', root), { y: -60, opacity: 0, duration: 0.18, ease: 'power2.in' }, 0)
+      .to(seal, { x: 80, opacity: 0, duration: 0.18, ease: 'power2.in' }, 0)
+      .to(cupPos, { left: '50%', top: '54%', duration: 0.22, ease: 'power2.inOut' }, 0)
+      .to(cupScroll, { scale: 1.18, duration: 0.3, ease: 'power1.inOut' }, 0.05)
+      .to(tray, { opacity: 0, y: 40, duration: 0.18 }, 0.1)
+      .to(clouds, { y: -80, opacity: 0.4, duration: 0.6, stagger: 0.02 }, 0);
     if (!seq) {
       st.to(cupScroll, { keyframes: [
         { rotationY: 26, duration: 0.25, ease: 'sine.inOut' },
@@ -256,17 +270,12 @@ export function initHero(spin: SpinConfig) {
         { rotationY: 0, duration: 0.2, ease: 'sine.inOut' },
       ] }, 0);
     }
-    st.to(qa('.h-type-top [data-rise]', root), { yPercent: -30, opacity: 0.18, duration: 0.45 }, 0)
-      .to(q('.h-type-bottom', root), { yPercent: 25, opacity: 0.3, duration: 0.5 }, 0.1)
-      .to(sun, { scale: 1.12, duration: 1 }, 0)
-      .to(inkEl, { yPercent: -6, duration: 1 }, 0)
-      .to([q('[data-orbit]', root), orbitLabel], { opacity: 1, duration: 0.06 }, 0.1)
-      .to(orbit, { strokeDashoffset: 0, duration: 0.32, ease: 'power1.inOut' }, 0.1)
-      .to([q('[data-orbit]', root), orbitLabel], { opacity: 0, duration: 0.1 }, 0.62)
-      .to(q('.h-leaves-front', root), { scale: 1.12, opacity: 0.85, duration: 1 }, 0)
-      .to(jelly, { yPercent: 60, duration: 0.8 }, 0)
+    st.to(hillsEl, { yPercent: 8, duration: 1 }, 0)
+      .to([q('[data-orbit]', root), orbitLabel], { opacity: 1, duration: 0.06 }, 0.2)
+      .to(orbit, { strokeDashoffset: 0, duration: 0.32, ease: 'power1.inOut' }, 0.2)
+      .to([q('[data-orbit]', root), orbitLabel], { opacity: 0, duration: 0.1 }, 0.66)
       .to(q('[data-wash]', root), { opacity: 1, duration: 0.25 }, 0.75)
-      .to(qa('.h-huds, .h-lines, .h-meta, .h-foot, .h-vert, .h-leaves, .h-type, .h-jelly', root), { opacity: 0, duration: 0.2 }, 0.78)
+      .to(qa('.h-huds, .h-lines, .h-foot, .h-leaves, .h-clouds', root), { opacity: 0, duration: 0.2 }, 0.78)
       .to(q('[data-cup-pos]', root), { opacity: 0, scale: 0.92, duration: 0.15 }, 0.85);
     return () => {};
   });

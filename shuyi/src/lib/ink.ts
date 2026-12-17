@@ -45,3 +45,19 @@ export function inkLandscape(seed = 7, w = 1600, h = 700): InkLayer[] {
     return { d, opacity: s.opacity, blur: s.blur };
   });
 }
+
+/**
+ * Bukit cat air untuk hero cat air (docs/konsep/indonesia/06-hero-cat-air-2-ide-baru.jpg):
+ * punggung bukit landai berwarna hijau pastel. Warna dan blur diatur di HeroShuyi.astro.
+ */
+export interface HillLayer { d: string; color: string; opacity: number }
+export interface HillSpec { base: number; rough: number; peaks: number; color: string; opacity: number }
+
+export function hills(seed: number, w: number, h: number, specs: HillSpec[]): HillLayer[] {
+  const r = rng(seed);
+  return specs.map((s) => {
+    const line = ridgeLine(r, w, s.base * h, s.rough, s.peaks);
+    const d = `M0,${h}L` + line.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join('L') + `L${w},${h}Z`;
+    return { d, color: s.color, opacity: s.opacity };
+  });
+}

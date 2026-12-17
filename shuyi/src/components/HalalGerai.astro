@@ -1,9 +1,10 @@
 ---
 /** Halal + daftar kota gerai. Bagian kemitraan dihapus: belum ada info program kemitraan di Indonesia. */
-import { site } from '../config';
+import { site, hero } from '../config';
 ---
 
 <section class="hf" aria-label="Halal dan gerai">
+  <div class="wc-blot" aria-hidden="true"></div>
   <article id="halal" class="hf-card hf-halal" data-hf>
     <p class="eyebrow"><span>05 — Halal</span></p>
     <div class="halal-seal" aria-hidden="true">
@@ -22,6 +23,7 @@ import { site } from '../config';
     <p class="eyebrow"><span>06 — Gerai</span></p>
     <h3 class="hf-big">Ada di {site.cities.length} kota.</h3>
     <ul class="hf-cities">{site.cities.map((c) => <li>{c}</li>)}</ul>
+    <p class="hf-soon">{hero.news}: {hero.newsCities.join(' · ')}</p>
     <a class="btn btn-red" href={site.locationHref} target="_blank" rel="noopener">Cari gerai terdekat</a>
   </article>
 </section>

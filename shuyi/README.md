@@ -12,11 +12,16 @@ npm run build:shuyi    # hasil statis di shuyi/dist/
 
 ## Isi halaman
 
-1. **Hero** (dipin, scroll 220%): kertas krem, lingkaran merah pucat, lanskap tinta tipis,
-   tulisan SEJAK / 2007 dan CINCAU (merah), gelas mengambang, label lapisan dengan garis,
-   daun cincau yang bergoyang dan meneteskan air ke permukaan cincau, badge Halal, harga
-   "Mulai Rp25.000", daftar kota gerai, 书亦烧仙草 di kotak merah. Saat discroll gelas tegak dan
-   berputar, panah 360° tergambar, label berganti ke set kedua, lalu latar memudar.
+1. **Hero cat air** (dipin, scroll 220%; desain no. 2 di `docs/konsep/indonesia/` atau
+   `shuyi-konsep/indonesia/06-hero-cat-air-2-ide-baru.jpg`): kertas krem bertepi sobek, bukit
+   hijau cat air, awan potongan kertas yang melayang, logo SHUYI TEA BAR, judul serif merah
+   "Satu Rasa Cincau, sejak 2007.", 一味仙草 tegak, gelas di atas nampan bambu berisi daun cincau
+   dengan pemandangan berkabut di mulut gelas, segel 19 TAHUN, dan baris "21 gerai baru sampai
+   Februari". Saat discroll gelas pindah ke tengah dan membesar, label lapisan muncul (dua set),
+   panah 360° tergambar, lalu latar memudar.
+   Fakta dari Instagram @shuyi.indonesia (dilihat 17 Des 2026, belum dicek ulang): nama SHUYI TEA
+   BAR, "No. 1 World Grass Jelly & Tea", ulang tahun ke-19, 21 gerai baru sampai Februari di
+   Jakarta, Bali, Surabaya, Makassar, Batam, Manado. Semuanya di objek `hero` di `src/config.ts`.
 2. **Isi gelas** (dipin): gelas dipotong 5 lapisan yang merenggang, 01 sampai 05.
 3. **Menu terlaris**: 6 kartu berfoto produk (gaya deretan gelas di shuyimd.com) dengan harga Indonesia,
    digeser horizontal saat scroll. Gelas naik dan tegak pelan saat kartunya masuk, dan sedikit
@@ -24,6 +29,10 @@ npm run build:shuyi    # hasil statis di shuyi/dist/
 4. **Tentang kami**: cerita merek, angka 2007 / 5 kota / 5.000+ gerai berhitung naik.
 5. **Halal & Gerai**: kartu halal dan kartu merah berisi 5 kota, tombol ke pencarian gerai.
 6. **Footer**: ajakan cari gerai, kota, Instagram @shuyi.indonesia.
+
+Tema cat air dibawa ke semua section: tepi atas tiap section seperti kertas sobek, noda cat
+hijau dan merah muda pucat, judul Playfair Display merah. Menu Promo di navigasi membuka
+Instagram, karena belum ada halaman promo.
 
 Semua teks ada di `src/config.ts` (objek `site`). Sumbernya:
 - menu, harga dan kota: artikel IDN Times 9 Mei 2026 (bisa sudah berubah, cek ulang sebelum tayang)
@@ -61,7 +70,7 @@ foto Malaysia boleh dipakai untuk Indonesia.
 
 | File | Asal |
 |---|---|
-| `public/assets/brand/cup.webp` | foto gelas Signature dari situs Shuyi, latar dihapus (423×1001) |
+| `public/assets/brand/cup.webp` | foto gelas Signature dari situs resmi Shuyi Malaysia (shuyimalaysia.com.my, IMG_2079_edited_edited.png), latar dihapus (423×1001). Versi 1320 px di situs itu tertutup piring di sisi kanan bawah, jadi versi ini tetap yang paling bersih |
 | `public/assets/brand/dish.webp` | mangkuk cincau + kacang merah dari foto yang sama |
 | `public/assets/brand/logo-red.png` | logo Shuyi merah (dibuat dari logo putih) |
 | `public/assets/brand/logo-light.png` | logo Shuyi putih, untuk footer gelap |
@@ -75,6 +84,10 @@ Tanpa aset Dreamina halaman sudah lengkap. Bedanya: gelas tidak bisa berputar 36
 
 Semua pengaturan ada di `src/config.ts` objek `assets`. Taruh file, ubah angka, selesai.
 Nomor prompt mengikuti `docs/konsep/rencana-animasi-dan-prompt-dreamina.md`.
+
+Untuk hero cat air, aset Dreamina yang paling membantu: nampan bambu berisi daun cincau dan
+pemandangan bukit cat air di mulut gelas, keduanya dengan latar krem atau transparan. Sekarang
+keduanya digambar dengan SVG.
 
 ### 1. Gelas berputar 360 (prompt no. 2) — paling penting
 

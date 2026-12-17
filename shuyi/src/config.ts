@@ -89,3 +89,21 @@ export const site = {
   locationHref: 'https://www.google.com/maps/search/?api=1&query=Shuyi+Grass+Jelly+Indonesia',
   instagram: { handle: '@shuyi.indonesia', href: 'https://www.instagram.com/shuyi.indonesia/' },
 };
+
+/**
+ * Hero cat air (pilihan Alf 17 Des 2026, docs/konsep/indonesia/06-hero-cat-air-2-ide-baru.jpg).
+ * Nama "SHUYI TEA BAR", "No. 1 World Grass Jelly & Tea", 19 tahun, dan 21 gerai baru sampai
+ * Februari diambil dari Instagram @shuyi.indonesia seperti terlihat 17 Des 2026. Belum dicek
+ * ke sumber resmi lain, jadi pastikan lagi sebelum tayang.
+ */
+export const hero = {
+  brandSub: 'Tea Bar',
+  kicker: 'No. 1 World Grass Jelly & Tea',
+  title: ['Satu Rasa', 'Cincau,'],
+  since: 'sejak 2007.',
+  lead: 'Daun cincau dipetik, dimasak perlahan, lalu disajikan dengan teh susu dan topping berlapis.',
+  vert: '一味仙草',
+  seal: { n: '19', label: 'Tahun' },
+  news: '21 gerai baru sampai Februari',
+  newsCities: ['Jakarta', 'Bali', 'Surabaya', 'Makassar', 'Batam', 'Manado'],
+};
